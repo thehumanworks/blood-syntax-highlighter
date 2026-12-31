@@ -130,6 +130,12 @@ function checkNvim() {
   const source = ["ftdetect/blood.lua", "ftplugin/blood.lua", "queries/blood/highlights.scm"]
   extract(join(root, "artifacts", name), nvim, ["parser/blood.so", ...source])
   identical(nvim, join(root, "editors/nvim"), source)
+  const parser = readFileSync(join(nvim, "parser/blood.so"))
+  assert.ok(!parser.includes(root), "Parser includes an absolute build directory")
+  assert.ok(
+    !parser.includes("/nix/store/"),
+    "Parser pins dependencies to the build host's Nix store",
+  )
 
   const fixture = readFileSync(join(root, "tests/queries/roles.json"), "utf8")
   writeFileSync(join(home, "roles.json"), fixture)

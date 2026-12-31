@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process"
+import { execFileSync, spawnSync } from "node:child_process"
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync } from "node:fs"
 import { dirname, join } from "node:path"
 
@@ -25,8 +25,19 @@ function nvim(out) {
     "queries/blood/highlights.scm",
   ])
   mkdirSync(join(out, "parser"))
+  const cc = process.env.CC || "cc"
+  const env = { ...process.env }
+  if (process.platform === "linux") {
+    // Nix compiler wrappers can bake their host's store into ELF RUNPATH.
+    // New wrappers read a target-qualified variable instead of the plain one.
+    env.NIX_DONT_SET_RPATH = "1"
+    const target = spawnSync(cc, ["-dumpmachine"], { encoding: "utf8" })
+    if (target.status === 0 && /^[a-zA-Z0-9_.-]+$/.test(target.stdout.trim())) {
+      env["NIX_DONT_SET_RPATH_" + target.stdout.trim().replaceAll("-", "_")] = "1"
+    }
+  }
   execFileSync(
-    process.env.CC || "cc",
+    cc,
     [
       "-O2",
       "-fPIC",
@@ -37,7 +48,7 @@ function nvim(out) {
       "-o",
       join(out, "parser/blood.so"),
     ],
-    { cwd: root, stdio: "inherit" },
+    { cwd: root, env, stdio: "inherit" },
   )
   return `blood-nvim-${process.platform}-${process.arch}.tar.gz`
 }

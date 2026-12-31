@@ -90,7 +90,10 @@ use the portable archive built from the working tree.
 
 From the repository root with Node.js, Git and tar installed, run either
 build command, or omit the editor name to build both. The Neovim build also
-needs a C compiler. Select it with `CC` if needed.
+needs a C compiler. Select it with `CC` if needed. On Linux, the build
+asks Nix compiler wrappers to leave local store paths out of the parser's
+ELF search path. This applies only to that compiler invocation. The smoke
+test rejects a parser containing the build directory or a Nix store path.
 
 ```sh
 node scripts/native.mjs nvim
