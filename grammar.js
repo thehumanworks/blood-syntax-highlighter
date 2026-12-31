@@ -67,7 +67,10 @@ const ESCAPE = /\\(["'\\nrt0]|x[0-9a-fA-F]{2}|u\{\+?[0-9a-fA-F]+\})/;
 
 // Tree-sitter 0.26.11 excludes U+017F and U+212A from complemented classes.
 // Separate literals outside the class retain both in the generated C lexer.
-const LINE_TEXT = /([^\n\r]|\u017f|\u212a)*/;
+// Keep NUL separate. In this generator a complemented class excludes it,
+// but a literal outside the class emits the required !eof check.
+const LINE_PART = /([^\x00\n\r]|\u017f|\u212a)*/;
+const LINE_TEXT = seq(LINE_PART, repeat(seq('\0', LINE_PART)));
 
 const FORK_CONTEXT_WORDS = [
   'assert', 'fail', 'try', 'provide',
@@ -1478,6 +1481,8 @@ export default grammar({
       '"',
     ),
 
-    char: _ => token(seq("'", choice(/[^'\\\r\n]|\u017f|\u212a/, ESCAPE), "'")),
+    // A NUL alternative inside the quotes gets folded into the excluding
+    // class. Preserve a separate complete token for a literal NUL character.
+    char: _ => token(choice(seq("'", choice(/[^'\\\r\n\x00]|\u017f|\u212a/, ESCAPE), "'"), "'\0'")),
   },
 });
