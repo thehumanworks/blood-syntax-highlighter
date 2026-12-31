@@ -1,0 +1,229 @@
+=========================================================
+An ensures closure leaves the braced body on the function
+=========================================================
+
+fn f(x: u64) -> u64 ensures |y| y == x { x }
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    (ensures_clause
+      (closure
+        (closure_parameter
+          name: (identifier))
+        body: (binary_expr
+          left: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          right: (primary
+            (path
+              (path_segment
+                name: (identifier)))))))
+    body: (block
+      (statement
+        (primary
+          (path
+            (path_segment
+              name: (identifier))))))))
+
+===================================================================
+A final name and a predicate call both leave function bodies intact
+===================================================================
+
+fn f(x: bool) -> bool requires x { x }
+fn g(x: bool) -> bool requires pred(x) { x }
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    (requires_clause
+      (primary
+        (path
+          (path_segment
+            name: (identifier)))))
+    body: (block
+      (statement
+        (primary
+          (path
+            (path_segment
+              name: (identifier)))))))
+  (fn_item
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    (requires_clause
+      (call_expr
+        function: (primary
+          (path
+            (path_segment
+              name: (identifier))))
+        (argument
+          value: (primary
+            (path
+              (path_segment
+                name: (identifier)))))))
+    body: (block
+      (statement
+        (primary
+          (path
+            (path_segment
+              name: (identifier))))))))
+
+===================================================
+A generic condition leaves its function body intact
+===================================================
+
+fn f(x: bool) -> bool requires pred<T> { x }
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    (requires_clause
+      (applied_expr
+        value: (primary
+          (path
+            (path_segment
+              name: (identifier))))
+        (type_arguments
+          (type_path
+            (type_segment
+              (identifier))))))
+    body: (block
+      (statement
+        (primary
+          (path
+            (path_segment
+              name: (identifier))))))))
+
+=================================================================================
+A pattern brace stays inside the contract and a trait signature can omit the body
+=================================================================================
+
+fn f(x: O) -> u32 requires x is .Some { v }
+{ v }
+trait Check { fn g(x: bool) -> bool requires x }
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier)))))
+    return: (scalar_type)
+    (requires_clause
+      (binary_expr
+        left: (primary
+          (path
+            (path_segment
+              name: (identifier))))
+        right: (construct_expr
+          (implicit_variant
+            (identifier))
+          (field_initializer
+            name: (identifier)))))
+    body: (block
+      (statement
+        (primary
+          (path
+            (path_segment
+              name: (identifier)))))))
+  (trait_item
+    name: (identifier)
+    (fn_item
+      name: (identifier)
+      parameters: (parameters
+        (parameter
+          name: (identifier)
+          type: (scalar_type)))
+      return: (scalar_type)
+      (requires_clause
+        (primary
+          (path
+            (path_segment
+              name: (identifier))))))))
+
+===================================================
+Floats allow repeated underscores before the suffix
+===================================================
+
+fn f() { [1__2__f64, 1.5__f32, 1e+3__f64, 1e3___f32, 1__2u64, 0x1__2u64] }
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (statement
+        (primary
+          (list_expr
+            (primary
+              (number))
+            (primary
+              (number))
+            (primary
+              (number))
+            (primary
+              (number))
+            (primary
+              (number))
+            (primary
+              (number))))))))
+
+=========================================
+Decimal integer suffix requires adjacency
+:error
+=========================================
+
+const N: u64 = 1__u64
+
+---
+
+=============================================
+Hexadecimal integer suffix requires adjacency
+:error
+=============================================
+
+const N: u64 = 0xF_u8
+
+---
+
+=======================================
+An exponent cannot end with underscores
+:error
+=======================================
+
+const N: u64 = 1e+3__
+
+---

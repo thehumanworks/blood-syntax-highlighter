@@ -224,7 +224,11 @@ export default grammar({
     ),
 
     _fn_body: $ => choice(
-      field('body', alias($._header_block, $.block)),
+      // Contracts parse with constructors disabled (parse/signature.blood).
+      // The same block can otherwise complete a trailing call or constructor,
+      // hiding the entire function body in the last requires/ensures clause.
+      // Three outweighs the two-point penalty for a bare generic before `{`.
+      prec.dynamic(3, field('body', alias($._header_block, $.block))),
       seq('=', field('body', choice($._expr, $.attribute)), optional(';')),
       ';',
     ),
@@ -1385,9 +1389,11 @@ export default grammar({
       /0[xX][0-9a-fA-F]([0-9a-fA-F_]*[0-9a-fA-F])?(u8|u16|u32|u64|i8|i16|i32|i64)?/,
       /0[oO][0-7]([0-7_]*[0-7])?(u8|u16|u32|u64|i8|i16|i32|i64)?/,
       /0[bB][01]([01_]*[01])?(u8|u16|u32|u64|i8|i16|i32|i64)?/,
-      /[0-9]([0-9_]*[0-9])?\.[0-9]([0-9_]*[0-9])?([eE][-+]?[0-9]([0-9_]*[0-9])?)?_?(f32|f64)?/,
-      /[0-9]([0-9_]*[0-9])?[eE][-+]?[0-9]([0-9_]*[0-9])?_?(f32|f64)?/,
-      /[0-9]([0-9_]*[0-9])?(_?(f32|f64)|u8|u16|u32|u64|i8|i16|i32|i64)?/,
+      // lex_decimal permits repeated underscores before a float suffix.
+      // An integer suffix still has to touch the final digit.
+      /[0-9]([0-9_]*[0-9])?\.[0-9]([0-9_]*[0-9])?([eE][-+]?[0-9]([0-9_]*[0-9])?)?(_*(f32|f64))?/,
+      /[0-9]([0-9_]*[0-9])?[eE][-+]?[0-9]([0-9_]*[0-9])?(_*(f32|f64))?/,
+      /[0-9]([0-9_]*[0-9])?(_*(f32|f64)|u8|u16|u32|u64|i8|i16|i32|i64)?/,
     )),
 
     string: $ => seq('"', repeat($._string_part), '"'),

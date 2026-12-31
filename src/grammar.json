@@ -387,16 +387,20 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "FIELD",
-          "name": "body",
+          "type": "PREC_DYNAMIC",
+          "value": 3,
           "content": {
-            "type": "ALIAS",
+            "type": "FIELD",
+            "name": "body",
             "content": {
-              "type": "SYMBOL",
-              "name": "_header_block"
-            },
-            "named": true,
-            "value": "block"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_header_block"
+              },
+              "named": true,
+              "value": "block"
+            }
           }
         },
         {
@@ -8397,15 +8401,15 @@
           },
           {
             "type": "PATTERN",
-            "value": "[0-9]([0-9_]*[0-9])?\\.[0-9]([0-9_]*[0-9])?([eE][-+]?[0-9]([0-9_]*[0-9])?)?_?(f32|f64)?"
+            "value": "[0-9]([0-9_]*[0-9])?\\.[0-9]([0-9_]*[0-9])?([eE][-+]?[0-9]([0-9_]*[0-9])?)?(_*(f32|f64))?"
           },
           {
             "type": "PATTERN",
-            "value": "[0-9]([0-9_]*[0-9])?[eE][-+]?[0-9]([0-9_]*[0-9])?_?(f32|f64)?"
+            "value": "[0-9]([0-9_]*[0-9])?[eE][-+]?[0-9]([0-9_]*[0-9])?(_*(f32|f64))?"
           },
           {
             "type": "PATTERN",
-            "value": "[0-9]([0-9_]*[0-9])?(_?(f32|f64)|u8|u16|u32|u64|i8|i16|i32|i64)?"
+            "value": "[0-9]([0-9_]*[0-9])?(_*(f32|f64)|u8|u16|u32|u64|i8|i16|i32|i64)?"
           }
         ]
       }
