@@ -8,19 +8,60 @@ const defaultGrammar = new URL("../../editors/cursor/blood.tmLanguage.json", imp
 const wasm = createRequire(import.meta.url).resolve("vscode-oniguruma/release/onig.wasm")
 let initialization
 
-/** Each registry reads its own grammar, including those extracted from packaged VSIX files. */
-export async function loadGrammar(path = defaultGrammar) {
+async function registryFor(path, theme) {
   initialization ??= readFile(wasm).then((bytes) => onig.loadWASM(bytes))
   await initialization
   const raw = JSON.parse(await readFile(path, "utf8"))
   assert.equal(raw.scopeName, "source.blood")
-  const registry = new textmate.Registry({
+  return new textmate.Registry({
+    theme,
     onigLib: Promise.resolve(onig),
     loadGrammar: async (scope) => (scope === raw.scopeName ? raw : null),
   })
-  const grammar = await registry.loadGrammar(raw.scopeName)
+}
+
+/** Each registry reads its own grammar, including those extracted from packaged VSIX files. */
+export async function loadGrammar(path = defaultGrammar) {
+  const registry = await registryFor(path)
+  const grammar = await registry.loadGrammar("source.blood")
   assert.ok(grammar)
   return grammar
+}
+
+/** Resolve actual token styles using VS Code's binary tokenizer. The two
+ * editor colors become the default rule before language-specific rules. */
+export async function loadThemedGrammar(theme, path = defaultGrammar) {
+  const registry = await registryFor(path, {
+    settings: [
+      {
+        settings: {
+          foreground: theme.colors["editor.foreground"],
+          background: theme.colors["editor.background"],
+        },
+      },
+      ...theme.tokenColors,
+    ],
+  })
+  const grammar = await registry.loadGrammar("source.blood")
+  assert.ok(grammar)
+  const colorMap = registry.getColorMap()
+  function styleAt(line, offset) {
+    assert.ok(offset >= 0 && offset < line.length)
+    const row = grammar.tokenizeLine2(line, null, 1000)
+    assert.ok(!row.stoppedEarly)
+    for (let i = row.tokens.length - 2; i >= 0; i -= 2) {
+      if (row.tokens[i] > offset) continue
+      // vscode-textmate/src/encodedTokenAttributes.ts. The foreground is
+      // a 9-bit color-map index at bit 15. FontStyle.Italic starts at bit 11.
+      const metadata = row.tokens[i + 1]
+      return {
+        foreground: colorMap[(metadata >>> 15) & 0x1ff].toLowerCase(),
+        italic: Boolean(metadata & (1 << 11)),
+      }
+    }
+    assert.fail("No encoded token at offset " + offset)
+  }
+  return { grammar, styleAt }
 }
 
 /** Emit line-local spans in document UTF-16 offsets. Never expose the engine's synthetic LF. */

@@ -1,0 +1,7 @@
+id = "blood-dark"
+name = "Blood Dark"
+version = "0.1.1"
+schema_version = 1
+authors = ["Blood Syntax Highlighter contributors"]
+description = "A dark editor theme using the syntax colors of blood-lang.org."
+repository = "https://github.com/thehumanworks/blood-syntax-highlighter"

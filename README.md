@@ -23,6 +23,25 @@ code or copy escaped HTML for a code element. The demo works offline over
 localhost. With Blood 0.0.28 installed, you can also run the sample's test
 using `(cd examples && blood test --offline --engine vm)`.
 
+## Blood Dark
+
+The demo opens with the [Blood homepage](https://blood-lang.org/) palette.
+Keywords and booleans use crimson `#dc1f3a` on near-black `#0a0a0a`. Functions
+are white, types warm grey, literals gold and comments italic grey. Choose
+**Light** in the demo for a white background.
+
+- **Web** — Use `<pre class="blood" data-theme="dark">` to pin this look.
+  Omit `data-theme` to follow the browser's preference.
+- **Neovim** — Dark backgrounds get Blood-specific colors automatically.
+  Use `termguicolors` for exact RGB.
+- **Zed** — Install both `zed` and `zed/blood-dark` from the same archive as
+  [dev extensions](docs/native.md#select-blood-dark-in-zed). Pick **Blood Dark**.
+- **Cursor and VS Code** — Install the VSIX and select **Blood Dark** under
+  [Preferences: Color Theme](docs/cursor.md).
+
+The Zed and Cursor themes apply to the editor window. Installation alone
+leaves the active theme unchanged.
+
 ## Install an integration
 
 Run `npm run package` on Linux or macOS to build the full set in `artifacts/`.
@@ -33,17 +52,17 @@ one target, follow its linked guide. No registry publication is required.
 | Target                                   | Local artifact                                     | First step                                                                            |
 | ---------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | [Web browsers](docs/web.md)              | `blood-web.tar.gz`                                 | Extract into a web root and serve over HTTP or HTTPS.                                 |
-| [Shells and terminals](docs/terminal.md) | `thehumanworks-blood-syntax-highlighter-0.1.0.tgz` | Install with npm and pipe source into `blood-highlight`.                              |
+| [Shells and terminals](docs/terminal.md) | `thehumanworks-blood-syntax-highlighter-0.1.1.tgz` | Install with npm and pipe source into `blood-highlight`.                              |
 | [Neovim](docs/native.md)                 | `blood-nvim-<platform>-<arch>.tar.gz`              | Extract the plugin under a native package `start` directory on the matching platform. |
 | [Zed](docs/native.md)                    | `blood-zed.tar.gz`                                 | Extract, run `node zed/prepare.mjs`, then use **zed: install dev extension**.         |
-| [Cursor and VS Code](docs/cursor.md)     | `blood-syntax-highlighter-0.1.0.vsix`              | Run **Extensions: Install from VSIX…** and select the archive.                        |
+| [Cursor and VS Code](docs/cursor.md)     | `blood-syntax-highlighter-0.1.1.vsix`              | Run **Extensions: Install from VSIX…** and select the archive.                        |
 
 ## Use the library
 
 Install the local tarball in an application.
 
 ```sh
-npm install ./artifacts/thehumanworks-blood-syntax-highlighter-0.1.0.tgz
+npm install ./artifacts/thehumanworks-blood-syntax-highlighter-0.1.1.tgz
 ```
 
 ```js

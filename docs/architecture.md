@@ -34,6 +34,38 @@ cover lexical forms but lacks the same syntactic context for expression and
 declaration roles. The browser adapter and terminal renderer share one source
 partition so they have identical token boundaries.
 
+## Blood Dark
+
+The [Blood homepage](https://blood-lang.org/) and its
+[stylesheet](https://blood-lang.org/assets/Home.9035b995e687.css) supplied
+the dark colors on 2026-12-31. The regular code samples use one crimson for
+keywords, including `true` and `false`. A red background with black lettering
+appears on explicit annotations. Making it part of the boolean rule would
+emphasize every occurrence, including ordinary conditions.
+
+| Role                                       | Color     | Example                       |
+| ------------------------------------------ | --------- | ----------------------------- |
+| Background                                 | `#0a0a0a` | Code block                    |
+| Keywords and booleans                      | `#dc1f3a` | `fn`, `mut`, `match`, `false` |
+| Names and fields                           | `#e3e1dd` | `v`, `locked`                 |
+| Types, constants and variants              | `#a8a195` | `u64`, `Vault`, `Deposit`     |
+| Functions, calls and attributes            | `#ffffff` | `apply`, `to_u64`             |
+| Numbers and strings                        | `#d1bc8c` | `0`, `"initial"`              |
+| Punctuation, operators and italic comments | `#686868` | `=>`, `// note`               |
+
+[One palette](../scripts/palette.mjs) maps all 27 query roles to those
+colors. The CSS, Neovim groups and Zed theme use that mapping. Cursor maps
+its own TextMate selectors and semantic token types to the same colors.
+The palette is a rendering choice. Token boundaries, source bytes, public
+scope names and parser inputs stay independent of the theme. TextMate,
+Tree-sitter and semantic token providers may classify particular names
+differently, for example a constant reference without its declaration.
+
+The browser's light and increased-contrast variants adapt the palette for
+readability. Neovim preserves the user's background and existing Blood
+highlights. Zed and Cursor expose optional window-wide themes. A theme does
+not switch itself on during installation.
+
 ## Why Cursor has a separate grammar
 
 A static [TextMate extension](https://code.visualstudio.com/api/language-extensions/syntax-highlight-guide)

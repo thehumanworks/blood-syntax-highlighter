@@ -4,6 +4,11 @@ Open a `.blood` or `.🩸` file in Cursor or VS Code. Select **Blood** in the
 language picker if an existing file association takes priority. Disable any
 other extension that registers the `source.blood` grammar.
 
+To use the bundled palette, run **Preferences: Color Theme** in the editor's
+Command Palette and select **Blood Dark**. Installing the extension leaves
+your current theme selected. Like other color themes, Blood Dark applies to
+the whole editor window. Its syntax rules target Blood files.
+
 Try this in a new file.
 
 ```blood
@@ -13,12 +18,12 @@ fn greet(name: str) -> str {
 }
 ```
 
-Your theme colors Blood's comments, strings, declarations, operators and
-other language elements. You can toggle line comments with the editor's
+Blood Dark uses red for keywords and booleans, white for calls, muted warm
+types, gold literals and italic grey comments. To toggle comments, use the editor's
 **Toggle Line Comment** command. Brackets and quotes pair automatically
 when the corresponding editor settings are enabled.
 
-This extension provides a TextMate grammar for Blood 0.0.28. It runs without
+This extension provides a TextMate grammar and optional theme for Blood 0.0.28. It runs without
 a compiler, a language server or an extension process. Contextual keywords
 and declaration roles are approximations. To inspect a token, use
 **Developer: Inspect Editor Tokens and Scopes** and look for `source.blood`.

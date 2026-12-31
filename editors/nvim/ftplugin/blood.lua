@@ -9,6 +9,7 @@ vim.b.undo_ftplugin = "setlocal comments< commentstring<"
 
 local ok, err = pcall(vim.treesitter.start, 0, "blood")
 if ok then
+  require("blood.highlights")
   vim.b.undo_ftplugin = vim.b.undo_ftplugin .. " | lua vim.treesitter.stop(0)"
 else
   vim.notify_once(

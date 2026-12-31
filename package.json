@@ -1,6 +1,6 @@
 {
   "name": "@thehumanworks/blood-syntax-highlighter",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Syntax highlighting for Blood in browsers, shells and editors",
   "repository": "github:thehumanworks/blood-syntax-highlighter",
   "license": "UNLICENSED",

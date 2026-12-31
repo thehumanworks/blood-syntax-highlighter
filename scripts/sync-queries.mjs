@@ -2,14 +2,13 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname } from "node:path"
 
+import { format } from "prettier"
+import { cursorTheme } from "./cursor-theme.mjs"
+import { nativeThemes, zedNames } from "./native-themes.mjs"
+import { colors, lightColors, roles } from "./palette.mjs"
+import { webTheme } from "./web-theme.mjs"
+
 const check = process.argv.includes("--check")
-const zedNames = new Map([
-  ["comment.documentation", "comment.doc"],
-  ["variable.builtin", "variable.special"],
-  ["function.call", "function"],
-  ["module", "type"],
-  ["character", "string"],
-])
 
 function write(path, text) {
   if (check) {
@@ -31,4 +30,15 @@ write(
 )
 for (const name of ["indents", "outline", "brackets"]) {
   write(`${zed}/${name}.scm`, readFileSync(`queries/${name}.scm`, "utf8"))
+}
+
+for (const [path, text] of [
+  ["lib/theme.css", webTheme(colors, lightColors, roles)],
+  ["editors/cursor/blood-dark-color-theme.json", JSON.stringify(cursorTheme(colors))],
+  ...nativeThemes(colors, roles),
+]) {
+  write(
+    path,
+    path.endsWith(".lua") ? text : await format(text, { filepath: path, printWidth: 100 }),
+  )
 }

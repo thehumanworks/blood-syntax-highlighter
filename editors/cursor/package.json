@@ -1,8 +1,8 @@
 {
   "name": "blood-syntax-highlighter",
   "displayName": "Blood Syntax Highlighter",
-  "description": "Syntax highlighting, bracket matching and line comments for Blood",
-  "version": "0.1.0",
+  "description": "Blood syntax highlighting, bracket matching, line comments and the Blood Dark color theme",
+  "version": "0.1.1",
   "publisher": "thehumanworks",
   "private": true,
   "license": "SEE LICENSE IN LICENSE.txt",
@@ -10,7 +10,8 @@
     "vscode": "^1.70.0"
   },
   "categories": [
-    "Programming Languages"
+    "Programming Languages",
+    "Themes"
   ],
   "keywords": [
     "blood",
@@ -24,6 +25,7 @@
   },
   "files": [
     "blood.tmLanguage.json",
+    "blood-dark-color-theme.json",
     "language-configuration.json",
     "LICENSE.txt",
     "THIRD_PARTY_NOTICES.md",
@@ -49,6 +51,13 @@
         "language": "blood",
         "scopeName": "source.blood",
         "path": "./blood.tmLanguage.json"
+      }
+    ],
+    "themes": [
+      {
+        "label": "Blood Dark",
+        "uiTheme": "vs-dark",
+        "path": "./blood-dark-color-theme.json"
       }
     ]
   }

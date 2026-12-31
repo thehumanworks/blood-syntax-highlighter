@@ -2,7 +2,8 @@
 
 Both editors recognize `.blood` and `.🩸` (U+1FA78) files. Use `package.blood`
 and `workspace.blood` for manifests. Syntax highlighting runs independently
-of the Blood compiler and language server. The editor theme chooses the colors.
+of the Blood compiler and language server. Both packages include syntax colors
+from the code examples on [blood-lang.org](https://blood-lang.org/).
 
 ## Neovim
 
@@ -28,12 +29,37 @@ tar -xzf "$archive" --strip-components=1 -C "$plugin"
 ```
 
 Restart Neovim and open a Blood file. Run `:set filetype?` to check for
-`blood`, then `:Inspect` with the cursor over a function name. To customize
-a capture, add an editor highlight link in your configuration.
+`blood`, then `:Inspect` with the cursor over a function name.
+
+### Blood Dark in Neovim
+
+With `background=dark`, the plugin supplies Blood-specific colors and italic
+comments automatically. Use a terminal with `termguicolors` enabled for the
+exact RGB values. Other terminals use approximate ANSI colors. Your editor
+background, other filetypes and light themes keep their own colors.
+
+To use your colorscheme for Blood too, add this line to `init.lua` before
+opening a Blood file.
+
+```lua
+vim.g.blood_dark = false
+```
+
+To override just one color, set a
+[language-specific highlight](https://github.com/neovim/neovim/blob/v0.11.6/runtime/doc/treesitter.txt#L320-L327).
+The plugin leaves existing definitions alone. Reloading a colorscheme can
+clear custom groups, so repeat the override on `ColorScheme` if needed.
 
 ```lua
 vim.api.nvim_set_hl(0, "@function.call.blood", { link = "Function" })
 ```
+
+A language server can add higher-priority
+[semantic highlights](https://github.com/neovim/neovim/blob/v0.11.6/runtime/doc/lsp.txt#L440-L454).
+The plugin supplies defaults for Blood’s semantic token types too. Check
+`:Inspect` for groups such as `@lsp.type.method.blood` when customizing them.
+
+### Troubleshooting Neovim
 
 [Neovim loads the first matching parser and query](https://github.com/neovim/neovim/blob/v0.11.6/runtime/doc/treesitter.txt).
 Check for conflicts if another Blood integration was installed previously.
@@ -75,7 +101,19 @@ select the `zed` directory printed by the command. Open a Blood file and check
 that the language selector reads **Blood**. Run **zed: open log** to diagnose
 build problems.
 
-To upgrade or move the installation, uninstall the dev extension from Zed,
+### Select Blood Dark in Zed
+
+The same archive contains a companion theme. Zed
+[packages themes separately from languages](https://github.com/zed-industries/zed/blob/9ee3c503a4bbbc6b4a0f8a789acca4871d773223/crates/extension_cli/src/main.rs#L365-L376).
+Installing either extension leaves your current theme selected.
+
+1. Run **zed: install dev extension** again and select `$target/zed/blood-dark`.
+2. Open the [theme selector](https://zed.dev/docs/appearance) with
+   `Ctrl+K Ctrl+T` on Linux or `Cmd+K Cmd+T` on macOS.
+3. Choose **Blood Dark** and press Enter. This selects an editor-wide theme.
+   Return to the selector to restore your previous theme.
+
+To upgrade or move the installation, uninstall the dev extensions from Zed,
 extract a fresh archive to its new location and repeat preparation. Remove
 the old directory once Zed no longer uses it.
 
@@ -83,8 +121,9 @@ the old directory once Zed no longer uses it.
 
 When Git has access to the repository and the pinned revision, choose
 `editors/zed` directly in **zed: install dev extension**. Zed fetches the
-committed parser at the pinned revision. To test uncommitted parser changes,
-use the portable archive built from the working tree.
+committed parser at the pinned revision. Install `editors/zed/blood-dark`
+separately to use the optional theme. To test uncommitted parser changes, use
+the portable archive built from the working tree.
 
 ## Build and verify
 
@@ -106,12 +145,13 @@ The builds replace their own directories in `dist/` and write archives in
 extracts both packages into a temporary home, checks the Zed grammar by
 fetching its pinned sources and starts a real headless Neovim. It checks both
 sets of queries against the shared [role fixture](../tests/queries/roles.json),
-inspects Neovim screen attributes and exercises edits and filetype changes.
+compares rendered Neovim cells with the shared palette and exercises edits,
+filetype changes, light and dark backgrounds, overrides and the opt-out.
 
 On Linux x86-64, set `ZED_EXTENSION_CLI` to the
 [Zed registry packager](https://github.com/zed-industries/zed/blob/9ee3c503a4bbbc6b4a0f8a789acca4871d773223/crates/extension_cli/src/main.rs)
 and `WASI_SDK_PATH` to a WASI SDK 25 installation to also compile and load
-the grammar with Zed’s tooling. [The CI setup](../scripts/zed-ci.sh) pins both
+the grammar and validate the theme with Zed’s tooling. [The CI setup](../scripts/zed-ci.sh) pins both
 downloads. This check does not open a GUI.
 
 ### Update a grammar pin
@@ -122,5 +162,5 @@ follow-up commit set `rev` under `[grammars.blood]` in
 reachable from the branch Zed will fetch. Run `node scripts/check-zed-pin.mjs`
 with full Git history to compare the pinned files to the current build inputs.
 Query changes alone do not require a new grammar pin. Run `npm run sync` after
-editing shared queries. Zed’s `overrides.scm` defines editor-specific scopes
+editing shared queries or the [palette](../scripts/palette.mjs). Zed’s `overrides.scm` defines editor-specific scopes
 for quote pairing and stays alongside its language configuration.

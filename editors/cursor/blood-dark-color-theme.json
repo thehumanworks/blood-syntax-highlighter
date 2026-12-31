@@ -1,0 +1,90 @@
+{
+  "name": "Blood Dark",
+  "type": "dark",
+  "colors": { "editor.background": "#0a0a0a", "editor.foreground": "#e3e1dd" },
+  "tokenColors": [
+    {
+      "name": "Keywords and booleans",
+      "scope": [
+        "source.blood keyword.control",
+        "source.blood keyword.other",
+        "source.blood storage.modifier",
+        "source.blood storage.type.blood",
+        "source.blood constant.language",
+        "source.blood variable.language"
+      ],
+      "settings": { "foreground": "#dc1f3a" }
+    },
+    {
+      "name": "Bindings and fields",
+      "scope": ["source.blood variable", "source.blood meta.embedded"],
+      "settings": { "foreground": "#e3e1dd" }
+    },
+    {
+      "name": "Types, constants and variants",
+      "scope": [
+        "source.blood entity.name.type",
+        "source.blood support.type",
+        "source.blood variable.other.enummember"
+      ],
+      "settings": { "foreground": "#a8a195" }
+    },
+    {
+      "name": "Functions, tags and annotations",
+      "scope": [
+        "source.blood entity.name.function",
+        "source.blood entity.name.attribute",
+        "source.blood punctuation.definition.annotation",
+        "source.blood constant.other.pin"
+      ],
+      "settings": { "foreground": "#ffffff" }
+    },
+    {
+      "name": "Strings, characters and numbers",
+      "scope": [
+        "source.blood string",
+        "source.blood storage.type.string",
+        "source.blood constant.character",
+        "source.blood constant.numeric",
+        "source.blood variable.interpolation",
+        "source.blood punctuation.section.embedded"
+      ],
+      "settings": { "foreground": "#d1bc8c" }
+    },
+    {
+      "name": "Operators and punctuation",
+      "scope": ["source.blood keyword.operator", "source.blood punctuation"],
+      "settings": { "foreground": "#686868" }
+    },
+    {
+      "name": "Comments",
+      "scope": ["source.blood comment"],
+      "settings": { "foreground": "#686868", "fontStyle": "italic" }
+    }
+  ],
+  "semanticHighlighting": true,
+  "semanticTokenColors": {
+    "keyword:blood": "#dc1f3a",
+    "boolean:blood": "#dc1f3a",
+    "variable:blood": "#e3e1dd",
+    "parameter:blood": "#e3e1dd",
+    "property:blood": "#e3e1dd",
+    "namespace:blood": "#a8a195",
+    "class:blood": "#a8a195",
+    "type:blood": "#a8a195",
+    "struct:blood": "#a8a195",
+    "interface:blood": "#a8a195",
+    "enum:blood": "#a8a195",
+    "typeParameter:blood": "#a8a195",
+    "enumMember:blood": "#a8a195",
+    "variable.readonly:blood": "#a8a195",
+    "function:blood": "#ffffff",
+    "method:blood": "#ffffff",
+    "decorator:blood": "#ffffff",
+    "string:blood": "#d1bc8c",
+    "number:blood": "#d1bc8c",
+    "macro:blood": "#d1bc8c",
+    "operator:blood": "#686868",
+    "comment:blood": { "foreground": "#686868", "italic": true }
+  }
+}

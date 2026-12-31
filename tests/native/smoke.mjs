@@ -16,6 +16,7 @@ import {
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import { theme } from "../../scripts/palette.mjs"
 
 const root = join(import.meta.dirname, "../..")
 const home = realpathSync(mkdtempSync(join(tmpdir(), "Blood α #")))
@@ -68,7 +69,14 @@ function checkZed() {
     "outline.scm",
     "overrides.scm",
   ].map((name) => join(language, name))
-  const source = ["extension.toml", "prepare.mjs", ...files]
+  const themePath = "themes/blood-dark.json"
+  const source = [
+    "extension.toml",
+    "prepare.mjs",
+    "blood-dark/extension.toml",
+    `blood-dark/${themePath}`,
+    ...files,
+  ]
   extract(join(root, "artifacts/blood-zed.tar.gz"), zed, ["grammar.bundle", ...source])
   identical(zed, join(root, "editors/zed"), source)
   const config = readFileSync(join(zed, language, "config.toml"), "utf8")
@@ -102,32 +110,45 @@ function checkZed() {
   }
   assert(process.env.WASI_SDK_PATH, "Set WASI_SDK_PATH alongside ZED_EXTENSION_CLI")
   const scratch = join(home, "sdk")
-  const output = join(home, "registry")
   mkdirSync(scratch)
-  mkdirSync(output)
   const sdk = resolve(process.env.WASI_SDK_PATH)
   accessSync(join(sdk, "bin/clang"), constants.X_OK)
   symlinkSync(sdk, join(scratch, "wasi-sdk"))
-  run(resolve(process.env.ZED_EXTENSION_CLI), [
-    "--source-dir",
-    zed,
-    "--output-dir",
-    output,
-    "--scratch-dir",
-    scratch,
-  ])
-  const compiled = join(home, "compiled")
-  mkdirSync(compiled)
-  run("tar", ["-xzf", join(output, "archive.tar.gz"), "-C", compiled])
+  // Zed disallows combining language and theme features in a single extension.
+  function compile(dir, name) {
+    const output = join(home, name)
+    mkdirSync(output)
+    run(resolve(process.env.ZED_EXTENSION_CLI), [
+      "--source-dir",
+      dir,
+      "--output-dir",
+      output,
+      "--scratch-dir",
+      scratch,
+    ])
+    const compiled = join(output, "compiled")
+    mkdirSync(compiled)
+    run("tar", ["-xzf", join(output, "archive.tar.gz"), "-C", compiled])
+    return compiled
+  }
+  const dark = join(zed, "blood-dark")
+  identical(compile(dark, "theme"), dark, [themePath])
+  const compiled = compile(zed, "language")
   identical(compiled, zed, files)
   const wasm = new WebAssembly.Module(readFileSync(join(compiled, "grammars/blood.wasm")))
   assert(WebAssembly.Module.exports(wasm).some((item) => item.name === "tree_sitter_blood"))
-  console.log("Zed registry CLI compiled and loaded the extension.")
+  console.log("Zed registry CLI validated both language and theme extensions.")
 }
 
 function checkNvim() {
   const name = `blood-nvim-${process.platform}-${process.arch}.tar.gz`
-  const source = ["ftdetect/blood.lua", "ftplugin/blood.lua", "queries/blood/highlights.scm"]
+  const source = [
+    "ftdetect/blood.lua",
+    "ftplugin/blood.lua",
+    "queries/blood/highlights.scm",
+    "lua/blood/highlights.lua",
+    "lua/blood/palette.lua",
+  ]
   extract(join(root, "artifacts", name), nvim, ["parser/blood.so", ...source])
   identical(nvim, join(root, "editors/nvim"), source)
   const parser = readFileSync(join(nvim, "parser/blood.so"))
@@ -159,7 +180,22 @@ function checkNvim() {
     "qa!",
   ])
   assert.equal(readFileSync(join(home, "passed"), "utf8"), "ok\n")
-  console.log("Neovim package and both native highlight queries passed.")
+  writeFileSync(join(home, "theme.json"), JSON.stringify(theme))
+  env.BLOOD_SMOKE = join(import.meta.dirname, "theme.lua")
+  for (const mode of ["dark", "light", "off"]) {
+    env.BLOOD_TEST_MODE = mode
+    run("nvim", [
+      "--headless",
+      "-n",
+      "-i",
+      "NONE",
+      "--cmd",
+      "lua dofile(vim.env.BLOOD_SMOKE)",
+      "roles.blood",
+    ])
+    assert.equal(readFileSync(join(home, "passed"), "utf8"), mode + "\n")
+  }
+  console.log("Neovim package, Blood Dark and both native highlight queries passed.")
 }
 
 try {

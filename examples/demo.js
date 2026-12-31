@@ -2,6 +2,14 @@ const source = document.querySelector("#source")
 const preview = document.querySelector("#output")
 const status = document.querySelector("#status")
 const copy = document.querySelector("#copy")
+const theme = document.querySelector("#theme")
+
+theme.addEventListener("click", () => {
+  const isDark = document.body.dataset.theme === "dark"
+  document.body.dataset.theme = isDark ? "light" : "dark"
+  theme.querySelector("span").textContent = isDark ? "Dark" : "Light"
+  theme.setAttribute("aria-label", isDark ? "Switch to dark theme" : "Switch to light theme")
+})
 
 let worker
 let revision = 0

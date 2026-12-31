@@ -60,7 +60,10 @@ export async function verifyBrowsers(dir) {
 }
 
 async function check(browser, url) {
-  const page = await browser.newPage({ viewport: { width: 1236, height: 850 } })
+  const page = await browser.newPage({
+    colorScheme: "light",
+    viewport: { width: 1236, height: 850 },
+  })
   const failures = []
   const requested = new Set()
   page.on("pageerror", (error) => failures.push(error.message))
@@ -79,15 +82,9 @@ async function check(browser, url) {
   const source = await input.inputValue()
   assert.equal(await output.textContent(), source)
   assert.equal(await page.locator(".blood-function").first().textContent(), "label")
-  assert.notEqual(
-    await page
-      .locator(".blood-keyword")
-      .first()
-      .evaluate((el) => getComputedStyle(el).color),
-    await output.evaluate((el) => getComputedStyle(el).color),
-  )
   assert.ok(requested.has("web-tree-sitter.wasm") && requested.has("tree-sitter-blood.wasm"))
   if (process.env.BROWSER_SNAPSHOT) await page.screenshot({ path: process.env.BROWSER_SNAPSHOT })
+  await checkColors(page, input, output)
   const attack = '// 🩸 </span><img src=x onerror="throw 1"> &amp;\nfn f() { "<script>" }'
   await input.fill(attack)
   await page.waitForFunction(
@@ -129,6 +126,114 @@ async function check(browser, url) {
     specimens.map((s) => s.replaceAll("\0", "\ufffd")),
   )
   assert.deepEqual(failures, [])
+}
+
+// Observe final computed styles in the installed demo, including the cascade
+// and OS preference. These values are independent of the palette generator.
+async function checkColors(page, input, output) {
+  const source = `/// Exercise both arms.
+fn apply(mut v: Vault, action: Action) {
+    match action {
+        .Deposit(n) => v.balance += n.to_u64()
+        .Lock => v.locked = true
+    }
+}
+
+test "initial" {
+    let v = Vault { balance: 0, locked: false }
+}`
+  await input.fill(source)
+  await page.waitForFunction(
+    (text) => document.querySelector("#output").textContent === text,
+    source,
+  )
+  const styles = await output.locator("span").evaluateAll((tokens) =>
+    Object.fromEntries(
+      tokens.map((el) => {
+        const { color, fontStyle } = getComputedStyle(el)
+        return [el.textContent, [color, fontStyle]]
+      }),
+    ),
+  )
+  for (const [rgb, tokens] of [
+    ["220, 31, 58", ["fn", "mut", "match", "true", "test", "let", "false"]],
+    ["227, 225, 221", ["action", "n", "balance", "locked"]],
+    ["168, 161, 149", ["Vault", "Action", "Deposit", "Lock"]],
+    ["255, 255, 255", ["apply", "to_u64"]],
+    ["209, 188, 140", ["initial", "0"]],
+    ["104, 104, 104", [".", "=>", "(", "}", "+=", "/// Exercise both arms."]],
+  ]) {
+    for (const token of tokens) {
+      assert.deepEqual(
+        styles[token],
+        [`rgb(${rgb})`, token.startsWith("/") ? "italic" : "normal"],
+        token,
+      )
+    }
+  }
+  const paper = () => page.locator("pre").evaluate((el) => getComputedStyle(el).backgroundColor)
+  assert.equal(await paper(), "rgb(10, 10, 10)")
+  assert.equal(await output.locator("mark").count(), 0)
+  const markup = await output.innerHTML()
+  await page.emulateMedia({ colorScheme: "dark" })
+  await page.getByRole("button", { name: "Switch to light theme" }).click()
+  assert.equal(await paper(), "rgb(255, 255, 255)")
+  assert.equal(
+    await output
+      .locator(".blood-keyword")
+      .first()
+      .evaluate((el) => getComputedStyle(el).color),
+    "rgb(220, 31, 58)",
+  )
+  await page.getByRole("button", { name: "Switch to dark theme" }).click()
+  assert.equal(await output.innerHTML(), markup)
+  assert.equal(await paper(), "rgb(10, 10, 10)")
+
+  await page.emulateMedia({ contrast: "more" })
+  const contrast = () =>
+    output.evaluate((root) =>
+      ["keyword", "operator", "comment-documentation"].map(
+        (name) => getComputedStyle(root.querySelector(".blood-" + name)).color,
+      ),
+    )
+  assert.deepEqual(await contrast(), [
+    "rgb(255, 66, 88)",
+    "rgb(168, 161, 149)",
+    "rgb(168, 161, 149)",
+  ])
+  await page.locator("#theme").click()
+  assert.deepEqual(await contrast(), ["rgb(172, 20, 41)", "rgb(70, 67, 62)", "rgb(70, 67, 62)"])
+  await page.locator("#theme").click()
+  await page.emulateMedia({ contrast: "no-preference" })
+
+  // An embedded block can follow the OS even inside a dark page. An
+  // explicit mark is an author's annotation, not an automatic boolean style.
+  for (const colorScheme of ["light", "dark"]) {
+    await page.emulateMedia({ colorScheme })
+    const actual = await page.evaluate(() => {
+      const code = document.createElement("code")
+      code.className = "blood"
+      const mark = document.createElement("mark")
+      const token = document.createElement("span")
+      token.className = "blood-boolean"
+      token.textContent = "false"
+      mark.append(token)
+      code.append(mark)
+      document.body.append(code)
+      const result = [
+        getComputedStyle(code).backgroundColor,
+        getComputedStyle(mark).backgroundColor,
+        getComputedStyle(token).color,
+      ]
+      code.remove()
+      return result
+    })
+    assert.deepEqual(actual, [
+      colorScheme === "dark" ? "rgb(10, 10, 10)" : "rgb(255, 255, 255)",
+      "rgb(220, 31, 58)",
+      "rgb(9, 9, 9)",
+    ])
+  }
 }
 
 // Drive the very first worker past its deadline without sleeping for 12 s.

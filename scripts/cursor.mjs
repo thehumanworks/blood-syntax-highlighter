@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process"
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { category, loadGrammar, tokenize } from "../tests/cursor/textmate.mjs"
+import { category, loadThemedGrammar, tokenize } from "../tests/cursor/textmate.mjs"
 
 const root = join(import.meta.dirname, "..")
 const source = join(root, "editors/cursor")
@@ -21,6 +21,7 @@ function build() {
     "package.json",
     "README.md",
     "blood.tmLanguage.json",
+    "blood-dark-color-theme.json",
     "language-configuration.json",
   ]) {
     copyFileSync(join(source, file), join(buildDir, file))
@@ -45,19 +46,24 @@ async function verify(dir) {
   assert.ok(!pkg.main && !pkg.browser && !pkg.activationEvents)
   const [language] = pkg.contributes.languages
   const [definition] = pkg.contributes.grammars
+  const [entry] = pkg.contributes.themes
+  assert.equal(entry.label, "Blood Dark")
+  assert.equal(entry.uiTheme, "vs-dark")
+  const theme = readJson(join(dir, entry.path))
+  assert.equal(theme.name, entry.label)
   assert.equal(language.id, "blood")
   assert.deepEqual(language.extensions, [".blood", ".🩸"])
   assert.equal(definition.language, language.id)
   assert.equal(definition.scopeName, "source.blood")
   assert.equal(readJson(join(dir, language.configuration)).comments.lineComment, "//")
-  for (const file of [definition.path, language.configuration]) {
+  for (const file of [definition.path, language.configuration, entry.path]) {
     assert.deepEqual(readFileSync(join(dir, file)), readFileSync(join(source, file)))
   }
   assert.deepEqual(readFileSync(join(dir, "LICENSE.txt")), readFileSync(join(root, "LICENSE")))
   const credits = readFileSync(join(dir, "THIRD_PARTY_NOTICES.md"), "utf8")
   assert.equal(credits, readFileSync(join(root, "THIRD_PARTY_NOTICES.md"), "utf8"))
   assert.match(credits, /Copyright \(c\) 2026 Anomaly/)
-  const grammar = await loadGrammar(join(dir, definition.path))
+  const { grammar, styleAt } = await loadThemedGrammar(theme, join(dir, definition.path))
   const text = '/// 🩸\r\nfn echo<T>(name: T) -> str { "Hi ${name}" }'
   const tokens = tokenize(grammar, text)
   const kindAt = (word) => {
@@ -71,6 +77,15 @@ async function verify(dir) {
   assert.equal(kindAt("echo"), "function")
   assert.equal(kindAt("Hi"), "string")
   assert.equal(kindAt("name}"), "variable")
+  const line = "fn safe() { true }"
+  assert.equal(
+    styleAt(line, line.indexOf("true")).foreground,
+    theme.semanticTokenColors["keyword:blood"],
+  )
+  assert.equal(
+    styleAt(line, line.indexOf("safe")).foreground,
+    theme.semanticTokenColors["function:blood"],
+  )
 }
 
 async function smoke(temp) {
@@ -84,6 +99,7 @@ async function smoke(temp) {
     "extension/THIRD_PARTY_NOTICES.md",
     "extension/language-configuration.json",
     "extension/blood.tmLanguage.json",
+    "extension/blood-dark-color-theme.json",
   ]
   assert.deepEqual(listing.trim().split(/\r?\n/).sort(), expected.sort())
   execFileSync("unzip", ["-q", archive, "-d", temp])

@@ -1,6 +1,6 @@
 id = "blood-syntax-highlighter"
 name = "Blood Syntax Highlighter"
-version = "0.1.0"
+version = "0.1.1"
 schema_version = 1
 authors = ["Blood Syntax Highlighter contributors"]
 description = "Tree-sitter syntax highlighting, bracket matching, indentation and outline for Blood."

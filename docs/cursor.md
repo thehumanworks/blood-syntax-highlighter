@@ -2,20 +2,64 @@
 
 ## Install
 
-Use `artifacts/blood-syntax-highlighter-0.1.0.vsix`. In Cursor or VS Code,
+Use `artifacts/blood-syntax-highlighter-0.1.1.vsix`. In Cursor or VS Code,
 run **Extensions: Install from VSIX…** in the Command Palette and choose the file.
 Cursor also supports [dragging the file into the Extensions pane](https://forum.cursor.com/t/extension-marketplace-changes-transition-to-openvsx/109138).
 With the editor's shell command installed, use either of these commands.
 
 ```sh
-cursor --install-extension artifacts/blood-syntax-highlighter-0.1.0.vsix
-code --install-extension artifacts/blood-syntax-highlighter-0.1.0.vsix
+cursor --install-extension artifacts/blood-syntax-highlighter-0.1.1.vsix
+code --install-extension artifacts/blood-syntax-highlighter-0.1.1.vsix
 ```
 
 Disable any other extension that provides `source.blood`, then reload the
 window. Open a `.blood` file, a `.🩸` file (U+1FA78), or select **Blood**
 in the language picker. This includes `package.blood` and `workspace.blood`.
 The extension ID is `thehumanworks.blood-syntax-highlighter`.
+
+## Select Blood Dark
+
+In the editor window, open the Command Palette with **Ctrl+Shift+P** on Linux
+or **Cmd+Shift+P** on macOS. Run **Preferences: Color Theme** and choose
+**Blood Dark**. In Cursor, use the [Editor Window](https://forum.cursor.com/t/cursor3-how-to-change-colors-other-themes/157659)
+for VS Code themes. To switch back, choose your previous theme in the same picker.
+You can also set `"workbench.colorTheme": "Blood Dark"` in workspace settings.
+
+Installing this VSIX leaves your current theme selected. Selecting Blood Dark
+changes the [color theme](https://code.visualstudio.com/api/references/contribution-points#contributes.themes)
+for the whole window, including the editor background and default foreground.
+The syntax rules use `source.blood` and the semantic selectors end in `:blood`.
+Other languages can lose colors from your previous theme. To keep them, leave
+that theme selected and copy the `tokenColors` array from
+[Blood Dark](../editors/cursor/blood-dark-color-theme.json) into the
+`textMateRules` list under [`editor.tokenColorCustomizations`](https://code.visualstudio.com/docs/configure/themes). If you use a
+semantic provider, copy `semanticTokenColors` into `rules` under
+`editor.semanticTokenColorCustomizations` too.
+
+The Blood palette uses red keywords and booleans, white calls and attributes,
+muted warm types and variants, gold literals, off-white identifiers and grey
+punctuation. Comments are italic grey. The interpolation delimiters in
+`"Hello, ${name}!"` use the literal color while `name` uses the identifier
+color. [Bracket pair colorization](https://code.visualstudio.com/api/references/theme-color#editor-colors)
+can override bracket colors. For a closer match to the palette, add this to
+your settings, merging into any existing Blood section.
+
+```json
+{
+  "[blood]": {
+    "editor.bracketPairColorization.enabled": false
+  }
+}
+```
+
+The TextMate grammar assigns the same scope to names in `const` and `let`
+bindings. A language server can mark readonly names and namespaces with
+[semantic tokens](https://code.visualstudio.com/api/language-extensions/semantic-highlight-guide),
+which Blood Dark renders in the type color. Semantic overlays can also
+change interpolation colors if the server identifies their delimiters as
+operators.
+
+## Build and verify the package
 
 To build the VSIX yourself on Linux or macOS, use Node 22.18 or 24,
 npm and `unzip`. Run these commands from the repository root.
@@ -28,8 +72,8 @@ node scripts/cursor.mjs smoke
 
 The package command creates `dist/cursor/` and the VSIX in `artifacts/`.
 The smoke test extracts the archive in a temporary directory, checks its
-file list and language registrations, verifies the packaged grammar and
-configuration against the sources, and tokenizes a sample with the extracted
+file list and both registrations, compares the packaged files
+to their sources, and verifies token colors with the extracted theme and
 grammar. To verify an actual installation, supply a local desktop editor CLI.
 The test uses fresh user data and extensions directories and removes them
 when finished.
@@ -66,8 +110,9 @@ Look for `source.blood` and `entity.name.function.blood`. The quoted text is
 shows which theme rules apply. The editor may give two distinct scopes the same
 color. Separately installed language servers may add semantic highlighting.
 
-The extension contributes a [TextMate grammar](../editors/cursor/blood.tmLanguage.json)
-and [language configuration](../editors/cursor/language-configuration.json).
+The extension contributes a [TextMate grammar](../editors/cursor/blood.tmLanguage.json),
+[language configuration](../editors/cursor/language-configuration.json)
+and [Blood Dark](../editors/cursor/blood-dark-color-theme.json).
 It has no runtime dependencies, extension process, language server or network
 requests. The editor supplies matching brackets, quote pairing, brace indentation
 and the `//` line comment command. To use the standalone grammar in another
@@ -107,6 +152,12 @@ node spec/cursor.mjs
 node --test tests/cursor/*.test.mjs
 node tests/cursor/corpus.mjs /path/to/blood-checkout
 ```
+
+To update the theme, edit [the palette](../scripts/palette.mjs) or
+[Cursor scope mapping](../scripts/cursor-theme.mjs), run `npm run sync`, then
+`npm run check:sync`. The [theme tests](../tests/cursor/theme.test.mjs)
+verify the foreground colors and italic style resolved by the TextMate
+binary tokenizer. They check semantic selectors separately from that tokenizer.
 
 The [bounded model](../spec/cursor.mjs) enumerates 1,607 stacks up to depth
 six, with raw delimiters of zero to three hashes. It checks the allowed

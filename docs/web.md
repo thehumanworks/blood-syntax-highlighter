@@ -27,7 +27,7 @@ Add the following to your page.
 
 ```html
 <link rel="stylesheet" href="./js/theme.css" />
-<pre class="blood"><code id="example"></code></pre>
+<pre class="blood" data-theme="dark"><code id="example"></code></pre>
 <script type="module" src="./example.js"></script>
 ```
 
@@ -56,6 +56,37 @@ its own directory. With a bundler, keep the distribution as static files to
 preserve those relative URLs and avoid processing the Node-only dynamic
 imports in the Wasm loader. Opening the demo directly with `file://` is
 unsupported. Never serve untrusted replacement modules.
+
+## Choose the colors
+
+The standalone demo starts in **Blood Dark**. Use the button beside the title to
+switch between dark and light without changing your source or the copied HTML.
+**Copy HTML** returns just the escaped token spans. Keep the stylesheet and a
+`.blood` wrapper on the destination page.
+
+For embeds, set `data-theme="dark"` or `data-theme="light"` on the element
+with `class="blood"`. Omitting the attribute follows the operating system.
+The [Blood Dark palette](architecture.md#blood-dark) uses the site's code
+colors. The light variant keeps the same red and darkens the warm neutrals.
+A preference for increased contrast adjusts the keyword and punctuation
+colors on both backgrounds. The stylesheet uses installed fonts only.
+
+Load custom rules after the packaged stylesheet. For example, to bring the
+grey punctuation and comments forward while retaining the site's red, use
+the following on a dark block.
+
+```css
+.blood[data-theme="dark"] {
+  --blood-punctuation: #a8a195;
+}
+```
+
+Other variables include `--blood-keyword`, `--blood-variable`, `--blood-type`,
+`--blood-function`, `--blood-literal`, `--blood-background` and `--blood-font`.
+Set `--blood-comment` or `--blood-string` to override just comments or
+string and character text. To single out a value as in Blood's annotated
+examples, wrap its span in `<mark>` after rendering. The highlighter never
+inserts these annotations automatically.
 
 ## Reuse a parser
 
@@ -107,9 +138,6 @@ escapes source text, encodes carriage returns and displays U+0000 as U+FFFD.
 The token API preserves the original U+0000. If your application uses
 Trusted Types, create DOM spans with `textContent` from the token ranges.
 The CSS class for `function.call`, for example, is `blood-function-call`.
-The optional stylesheet supports light and dark color schemes. Set custom
-properties such as `--blood-keyword` and `--blood-comment` on the
-`.blood` element to adjust the colors.
 
 ## Failure modes
 

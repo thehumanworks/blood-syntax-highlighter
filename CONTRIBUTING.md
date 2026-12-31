@@ -33,7 +33,7 @@ Keep generated C, headers and the upstream grammar style intact.
 | Command                          | Evidence                                                                  |
 | -------------------------------- | ------------------------------------------------------------------------- |
 | `npm run check:types`            | Strict TypeScript checks after a build                                    |
-| `npm run check:sync`             | Byte-for-byte editor query projections                                    |
+| `npm run check:sync`             | Byte-for-byte editor queries, CSS and theme projections                   |
 | `tree-sitter test`               | Grammar trees and highlight assertions                                    |
 | `npm run check:wasm`             | Rebuild from C and compare exact bytes                                    |
 | `node scripts/check-zed-pin.mjs` | Match the Zed revision with all current C and header files                |
@@ -72,6 +72,15 @@ uv run --python 3.12 --with-requirements spec/requirements.txt npm run spec
 CC=clang node spec/lexical.mjs --sanitize
 ```
 
+## Update the palette
+
+Edit `scripts/palette.mjs` for role or color changes. Run `npm run sync` to
+refresh the CSS, Neovim groups, Zed theme, Cursor theme and editor queries.
+Run `npm run build` before testing the JavaScript library. Inspect both theme
+settings in the demo and run the packaged browser, terminal and editor tests.
+The expected colors in the tests are independent of the generator. Check
+the [reference palette](docs/architecture.md#blood-dark) before updating them.
+
 ## Update the language baseline
 
 1. Pin the new Blood revision. Review the compiler token inventory, parser
@@ -85,8 +94,8 @@ CC=clang node spec/lexical.mjs --sanitize
    and update `queries/highlights.scm`. Check the other queries, external
    token IDs and the assumptions in [the lexer model](spec/lexical.md).
 4. Run `npm run build:wasm` and `npm run sync`. Never hand-edit generated
-   editor queries. A new scope also requires a choice in `lib/types.ts`,
-   `lib/terminal.ts`, `lib/theme.css` and possibly `scripts/sync-queries.mjs`.
+   editor queries or themes. Add new scopes to `lib/types.ts` and choose their
+   roles in `scripts/palette.mjs`. Check host mappings in `scripts/native-themes.mjs`.
    Review TextMate separately and update the shared role fixtures.
 5. Build, test and compare a clean upstream checkout. The corpus script
    expects a pinned Git revision and tracked file count. Update those two

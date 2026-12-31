@@ -22,6 +22,8 @@ function nvim(out) {
   copy(join(root, "editors/nvim"), out, [
     "ftdetect/blood.lua",
     "ftplugin/blood.lua",
+    "lua/blood/highlights.lua",
+    "lua/blood/palette.lua",
     "queries/blood/highlights.scm",
   ])
   mkdirSync(join(out, "parser"))
@@ -56,6 +58,8 @@ function nvim(out) {
 function zed(out, stage) {
   copy(join(root, "editors/zed"), out, [
     "extension.toml",
+    "blood-dark/extension.toml",
+    "blood-dark/themes/blood-dark.json",
     "prepare.mjs",
     "languages/blood/config.toml",
     "languages/blood/brackets.scm",
