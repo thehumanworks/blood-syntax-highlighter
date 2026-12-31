@@ -1,0 +1,44 @@
+name: Nix
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Nix on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          enable_kvm: false
+          set_as_trusted_user: false
+      - name: Check packages and modules
+        run: nix flake check --no-update-lock-file --print-build-logs
+      - name: Exercise the CLI, development shell and non-flake build
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=$(nix build --no-link --no-update-lock-file --print-out-paths .#default)
+          expected=$(jq -r .version package.json)
+          test "$("$out/bin/blood-highlight" --version)" = "$expected"
+          test "$(nix run --no-update-lock-file . -- --version)" = "$expected"
+          nix path-info --closure-size --human-readable "$out"
+          nix develop --no-update-lock-file --command node --version
+
+          # Give nix-build the identical Nixpkgs revision, without a channel.
+          pinned=$(nix eval --impure --raw --expr '(builtins.getFlake (toString ./.)).inputs.nixpkgs.outPath')
+          legacy=$(nix-build -I "nixpkgs=$pinned" --no-out-link ./default.nix)
+          test "$legacy" = "$out"
+          git diff --exit-code -- flake.lock
