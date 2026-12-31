@@ -1,0 +1,84 @@
+name: Verify Blood highlighting
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_corpus:
+        description: Run the complete Blood 0.0.28 corpus on Linux
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: ${{ matrix.os }} / Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            node: 24
+          - os: macos-15
+            node: 22
+    env:
+      BROWSERS: chromium,firefox,webkit
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - run: npm ci --ignore-scripts
+      - run: bash scripts/ci-tools.sh
+      - if: runner.os == 'Linux'
+        run: bash scripts/zed-ci.sh
+      - name: Grammar, query projections and Wasm provenance
+        run: |
+          tree-sitter generate --abi 15
+          git diff --exit-code -- src
+          npm run check:sync
+          npm run check:wasm
+          node scripts/check-zed-pin.mjs
+          clang -std=c11 -Wall -Wextra -Werror -Isrc -fsyntax-only src/scanner.c
+          tree-sitter test
+      - name: Proofs and finite models
+        run: uv run --python 3.12 --with-requirements spec/requirements.txt npm run spec
+      - if: runner.os == 'Linux'
+        run: CC=clang node spec/lexical.mjs --sanitize
+      - run: npm run lint
+      - run: npm test
+      - run: npm run package
+      - run: npx --no-install playwright install --with-deps chromium firefox webkit
+      - name: Install fresh packages and exercise real hosts
+        run: npm run smoke
+      - if: runner.os == 'Linux'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: anomalyco/blood
+          ref: c3b7430d145ebedb7248e0b92a86780d14c8c211
+          path: build/upstream
+      - if: runner.os == 'Linux'
+        name: Compare both grammars on pinned Blood sources
+        run: |
+          if [[ "${{ inputs.full_corpus }}" == true ]]; then
+            npm run test:corpus -- build/upstream
+          else
+            npm run test:corpus -- build/upstream --sample
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blood-highlighting-${{ matrix.os }}
+          path: artifacts/
+          if-no-files-found: error
