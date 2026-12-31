@@ -7,7 +7,14 @@ the standard `package.blood` and `workspace.blood` manifests.
 
 ## Try it
 
-From a checkout, use Node.js 22.18 or 24 and npm. The parser ships in C
+With Nix flakes, try the CLI from a checkout. See [Nix installation](docs/nix.md)
+for Home Manager, NixOS, editor packages and the web demo.
+
+```sh
+nix run . -- --color=always --palette=truecolor examples/points.blood
+```
+
+For an npm build, use Node.js 22.18 or 24. The parser ships in C
 and WebAssembly form. You can run the browser demo and CLI without the Blood
 compiler or a Tree-sitter installation.
 

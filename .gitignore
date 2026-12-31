@@ -13,3 +13,5 @@ build/
 __pycache__/
 playwright-report/
 test-results/
+/result
+/result-*
