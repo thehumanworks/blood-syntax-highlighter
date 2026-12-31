@@ -119,6 +119,17 @@ programs.cursor.profiles.default.extensions = [ assets.vscode-extension ];
 programs.vscode.profiles.default.extensions = [ assets.vscode-extension ];
 ```
 
+If you installed the editor separately, Home Manager can manage just the
+extension. This example uses Cursor. Replace `cursor` with `vscode` for VS Code.
+
+```nix
+programs.cursor = {
+  enable = true;
+  package = null;
+  profiles.default.extensions = [ assets.vscode-extension ];
+};
+```
+
 For manual installation, build the VSIX file and select
 **Extensions: Install from VSIX…**. See [the VSIX guide](cursor.md)
 to select Blood Dark.
@@ -178,7 +189,9 @@ nix develop -c uv run --python 3.12 --with-requirements spec/requirements.txt np
 
 `nix flake check` checks Nix formatting, module defaults and overrides,
 headless Neovim, installed CLI output, web assets, the VSIX and its unpacked
-extension, and a local Git fetch from the prepared Zed copy. The build uses
+extension, and a local Git fetch from the prepared Zed copy. It also builds
+a Home Manager profile and verifies the Cursor and VS Code extension files
+and the Zed theme without launching any graphical editor. The build uses
 `package-lock.json` with a fixed npm cache hash. After a dependency change,
 run `nix develop -c prefetch-npm-deps package-lock.json` and update
 `npmDepsHash` in [package.nix](../nix/package.nix). Keep `flake.lock` in

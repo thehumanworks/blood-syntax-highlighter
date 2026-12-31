@@ -10,9 +10,9 @@ let
   package = self.packages.${system}.default;
   override = pkgs.writeShellScriptBin "blood-highlight" "echo custom";
 
-  home =
-    settings:
-    (home-manager.lib.homeManagerConfiguration {
+  homeConfiguration =
+    module:
+    home-manager.lib.homeManagerConfiguration {
       inherit pkgs;
       modules = [
         self.homeModules.default
@@ -21,10 +21,11 @@ let
           home.username = "tester";
           home.homeDirectory = if isDarwin then "/Users/tester" else "/home/tester";
           home.stateVersion = "26.05";
-          programs = settings;
         }
+        module
       ];
-    }).config;
+    };
+  home = settings: (homeConfiguration { programs = settings; }).config;
 
   nixos =
     settings:
@@ -100,6 +101,35 @@ in
     checkNeovim "home-manager" cfg ''
       mkdir -p "$HOME/.local/share/nvim/site/pack"
       ln -s ${cfg.xdg.dataFile."nvim/site/pack/hm".source} "$HOME/.local/share/nvim/site/pack/hm"
+    '';
+
+  # Test the documented Home Manager paths without installing GUI editors.
+  editor-files =
+    let
+      editor = {
+        enable = true;
+        package = null;
+        profiles.default.extensions = [ package.vscode-extension ];
+      };
+      profile = homeConfiguration {
+        programs.cursor = editor;
+        programs.vscode = editor;
+        xdg.configFile."zed/themes/blood-dark.json".source =
+          "${package.zed}/blood-dark/themes/blood-dark.json";
+      };
+      id = package.vscode-extension.vscodeExtUniqueId;
+    in
+    pkgs.runCommand "blood-editor-files" { } ''
+      files=${profile.activationPackage}/home-files
+      for editor in .cursor .vscode; do
+        ext="$files/$editor/extensions/${id}"
+        test -s "$ext/package.json"
+        diff -r "${package.vscode-extension}/share/vscode/extensions/${id}" "$ext"
+        echo "PASS $editor/extensions/${id}"
+      done
+      cmp "${package.zed}/blood-dark/themes/blood-dark.json" "$files/.config/zed/themes/blood-dark.json"
+      echo "PASS .config/zed/themes/blood-dark.json"
+      touch "$out"
     '';
 
   installed =
