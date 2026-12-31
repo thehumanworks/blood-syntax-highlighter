@@ -81,12 +81,20 @@ export function cursorTheme(colors) {
   )
   role("Comments", "punctuation", ["comment"], ["comment"], true)
 
+  // Bracket pair colorization runs after the tokenizer. Keep all nesting
+  // levels consistent with punctuation while this theme is selected.
+  const brackets = {}
+  for (let level = 1; level <= 6; level++) {
+    brackets[`editorBracketHighlight.foreground${level}`] = colors.punctuation
+  }
   return {
     name: "Blood Dark",
     type: "dark",
     colors: {
       "editor.background": colors.background,
       "editor.foreground": colors.variable,
+      ...brackets,
+      "editorBracketHighlight.unexpectedBracket.foreground": colors.warning,
     },
     tokenColors,
     semanticHighlighting: true,

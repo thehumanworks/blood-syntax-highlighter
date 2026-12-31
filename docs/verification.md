@@ -9,9 +9,64 @@ the Linux and macOS jobs assemble and install the packages. The
 [initial CI run](https://github.com/thehumanworks/blood-syntax-highlighter/actions/runs/52987544270)
 passed on both runners.
 
-## Hosts and artifacts
+## Blood Dark in 0.1.1
 
-The release checks used Node 24.24.0 on Linux x64 and macOS 27.4 arm64.
+All 57 test groups passed on Linux x64 and macOS 27.4 arm64 with Node
+24.24.0. The parser and TextMate grammar are unchanged. The highlight query
+now anchors the first path segment so Neovim 0.11.6 retains every component
+of `std.sys.Clock.Fixed`. The [query model](../spec/queries.mjs) checks
+that rule on the finite sibling states. Both Web Tree-sitter query APIs
+retained the ordered captures on 1,153 parseable inputs. Of 827 malformed
+inputs, 193 recovered an additional property and none lost a capture.
+
+### Colors on the screen
+
+- The [browser checks](../tests/browser.mjs) assert the foregrounds, background,
+  comment italics, light and dark settings and increased contrast. They compare
+  all 27 scopes against the corresponding terminal escape sequences on both
+  backgrounds. The standalone demo passed in Chromium on Linux and Chromium,
+  Firefox and WebKit on the Mac Studio.
+- An isolated XTerm 411 with direct color enabled displayed all six
+  foreground colors on each reference background. With `NO_COLOR=1`, the
+  same command used the terminal's normal foreground. The terminal model
+  checked 15 states and 1,416 transitions, including RGB resets at CRLF.
+- In Zed 1.33.0 on Linux, installing the language and theme left the original
+  theme selected. Choosing Blood Dark reproduced the seven reference colors
+  in the editor, including the background. The choice survived a restart.
+- Cursor 3.37.9 installed the VSIX in isolated Linux and macOS profiles.
+  The tokenizer shipped with Cursor reproduced the expected style on 50
+  spans covering 195 UTF-16 positions. These tests do not observe Cursor's
+  signed-in editor window.
+- In a separate Linux VS Code 1.151.1 desktop test, selecting Blood Dark
+  through the theme picker reproduced the background and 21 sampled token
+  colors. The selection survived a restart. The first test exposed the
+  editor's automatic rainbow brackets. With explicit theme colors for the
+  six nesting levels, all six rendered grey and an unmatched closing brace
+  rendered bright red. This check used the standard bracket setting.
+
+### With a language server
+
+A separate interoperability check loaded the packaged plugin in Neovim
+0.11.6 and 0.13.0 on Linux and 0.13.0 on macOS. It compared rendered
+foregrounds before and after attaching [Blood Language Server 0.1.1](https://github.com/thehumanworks/blood-language-server/commit/e659fa45fe090be24f7c31d27da6233b0f02843e)
+over stdio. The server now reports the expression `self` as a keyword even
+when it resolves to a type in a refinement. Six incremental edits between
+`self` and a number restored the expected colors. The test also distinguished
+`Self`, `r#self`, comments and strings.
+
+The [homepage](https://blood-lang.org/) comparison used the event handler,
+Vault, Month, file I/O, particle and SIMD examples on 2026-12-31. It excluded
+whitespace and manually marked annotations. All 250 expected crimson
+characters matched with no extra crimson, both with and without semantic
+tokens. Across all colors, 1,979 of 2,120 positions matched before the
+server attached and 2,072 matched afterward. The remaining differences
+involved undeclared constants, operator characters, byte-string prefixes
+and calls. These are measurements on six examples. They do not establish
+universal agreement with the website or compare font rendering.
+
+## Original 0.1.0 host checks
+
+The original release checks used Node 24.24.0 on Linux x64 and macOS 27.4 arm64.
 Both systems passed 50 Node test groups. The Linux run used a fresh clone
 from GitHub. Tree-sitter CLI 0.26.11 passed 85 grammar cases and 32 highlight
 assertions. WASI SDK 29 reproduced the 3,440,421-byte parser on both systems.
@@ -47,7 +102,7 @@ obligations, finite models and actual runtime tests.
   CRLF boundary triples. Renderer tests separately covered real styling,
   color resets and arbitrary token cuts. Cursor tests exercised bounded
   delimiter states and concrete keyword and comment shielding.
-- The optimized query retained the ordered ranges and roles of the previous
+- The 0.1.0 query optimization retained the ordered ranges and roles of the previous
   query in each engine on 97 upstream files and 1,737 generated edge cases.
   On the 2,048-deep stress cases, Wasm match CPU time fell from 802 to 150 ms
   for chained members and from 877 to 333 ms for nested interpolation.
@@ -57,8 +112,8 @@ obligations, finite models and actual runtime tests.
 
 ## Full source comparison
 
-All 6,800 tracked Blood files passed on the Mac Studio. The run processed
-236,914,383 UTF-8 bytes in 232 seconds and peaked at 707,888 KiB process RSS.
+Version 0.1.1 passed all 6,800 tracked Blood files on the Mac Studio. The run processed
+236,914,383 UTF-8 bytes in 223 seconds and peaked at 714,672 KiB process RSS.
 It checked 71,541,241 Tree-sitter spans including gaps and 70,924,616
 TextMate spans excluding line endings. There were zero unexpected parse
 errors, unstyled non-whitespace gaps, open TextMate frames or disagreements
@@ -72,11 +127,11 @@ among the 9,336,969 category checks.
 | Comment              |                  327,375 |
 | Boolean              |                  231,768 |
 
-The release input SHA-256 digests identify the tested files.
+The 0.1.1 input SHA-256 digests identify the tested files.
 
 ```text
 4512b596d3564347c18ed4e314034ae552f00002342e78189050d8ed1f211c32  tree-sitter-blood.wasm
-8ee660f15bf041731c851155d9f6d0517abf090861fa1acfd8d12be44520be41  queries/highlights.scm
+32399f468cafcdf827ce69213574a26114c1d89f07cdd7318a6c6c3e964066b4  queries/highlights.scm
 db3d7e91a26160c0131db2cae4d5ec19993abce6b06a0dcbc5ca6753febecf47  editors/cursor/blood.tmLanguage.json
 ```
 
@@ -106,14 +161,14 @@ with host load and runtime version.
 
 | Sample                  | Input bytes | Runs | Linux x64 median | Mac Studio M3 Ultra median |
 | ----------------------- | ----------: | ---: | ---------------: | -------------------------: |
-| Points example          |         277 |  101 |          1.24 ms |                    0.12 ms |
-| 100 copies              |      27,700 |   21 |         67.86 ms |                    9.38 ms |
-| 500 copies              |     138,500 |    5 |        438.62 ms |                   47.29 ms |
-| Unterminated raw string |       7,687 |   21 |          0.79 ms |                    0.13 ms |
+| Points example          |         277 |  101 |          0.70 ms |                    0.14 ms |
+| 100 copies              |      27,700 |   21 |         34.60 ms |                    8.93 ms |
+| 500 copies              |     138,500 |    5 |        185.26 ms |                   48.62 ms |
+| Unterminated raw string |       7,687 |   21 |          0.48 ms |                    0.15 ms |
 
-One cold initialization took 578 ms on the shared Linux runner and 67 ms on
-the Mac Studio. Peak process RSS across the benchmark was 300,936 KiB
-and 279,488 KiB, respectively. Both machines ran concurrent workloads.
+One cold initialization took 247 ms on Linux and 68 ms on the Mac Studio.
+Peak process RSS across the benchmark was 263,168 KiB and 313,152 KiB,
+respectively. Both machines ran concurrent workloads.
 These figures describe the test runs and do not set performance thresholds.
 
 The interactive demo uses a worker because synchronous parsing can block

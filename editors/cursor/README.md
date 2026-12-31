@@ -7,7 +7,8 @@ other extension that registers the `source.blood` grammar.
 To use the bundled palette, run **Preferences: Color Theme** in the editor's
 Command Palette and select **Blood Dark**. Installing the extension leaves
 your current theme selected. Like other color themes, Blood Dark applies to
-the whole editor window. Its syntax rules target Blood files.
+the whole editor window. Its syntax rules target Blood files. The theme
+uses grey for matching brackets across all languages.
 
 Try this in a new file.
 

@@ -40,9 +40,15 @@ The Blood palette uses red keywords and booleans, white calls and attributes,
 muted warm types and variants, gold literals, off-white identifiers and grey
 punctuation. Comments are italic grey. The interpolation delimiters in
 `"Hello, ${name}!"` use the literal color while `name` uses the identifier
-color. [Bracket pair colorization](https://code.visualstudio.com/api/references/theme-color#editor-colors)
-can override bracket colors. For a closer match to the palette, add this to
-your settings, merging into any existing Blood section.
+color.
+
+The editor applies [bracket pair colors](https://code.visualstudio.com/api/references/theme-color#editor-colors)
+after TextMate highlighting. Blood Dark sets all six nesting levels to grey
+and flags unexpected brackets in bright red. Like the editor background,
+bracket colors affect all languages while the theme is active. If you still
+see rainbow brackets, check your workspace color overrides and other
+extensions. You can disable bracket pair colorization for Blood alone with
+the following language setting.
 
 ```json
 {

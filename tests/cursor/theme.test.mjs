@@ -21,6 +21,13 @@ test("Blood Dark is an opt-in native theme with language-specific syntax rules",
   assert.deepEqual(theme.colors, {
     "editor.background": "#0a0a0a",
     "editor.foreground": "#e3e1dd",
+    "editorBracketHighlight.foreground1": "#686868",
+    "editorBracketHighlight.foreground2": "#686868",
+    "editorBracketHighlight.foreground3": "#686868",
+    "editorBracketHighlight.foreground4": "#686868",
+    "editorBracketHighlight.foreground5": "#686868",
+    "editorBracketHighlight.foreground6": "#686868",
+    "editorBracketHighlight.unexpectedBracket.foreground": "#ff4258",
   })
   for (const rule of theme.tokenColors) {
     for (const scope of rule.scope) assert.match(scope, /^source\.blood [a-z.]+$/)

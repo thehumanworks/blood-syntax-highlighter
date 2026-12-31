@@ -30,6 +30,8 @@ Keywords and booleans use crimson `#dc1f3a` on near-black `#0a0a0a`. Functions
 are white, types warm grey, literals gold and comments italic grey. Choose
 **Light** in the demo for a white background.
 
+<img src="docs/blood-dark.png" alt="Blood Dark highlighting the Point example with crimson keywords, white functions, warm gold literals and grey comments" width="590" />
+
 - **Web** — Use `<pre class="blood" data-theme="dark">` to pin this look.
   Omit `data-theme` to follow the browser's preference.
 - **Terminal** — On a 24-bit terminal, use `blood-highlight --palette=truecolor`
