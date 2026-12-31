@@ -1,0 +1,37 @@
+namespace demo
+// <- keyword
+//        ^^^^ module
+/// Description
+// <- comment.documentation
+struct Box<T> { value: T }
+//     ^^^ type
+//        ^ punctuation.bracket
+//            ^^^^^ property
+
+fn Box.read(x: buf<i32>) -> i32 {
+//     ^^^^ function
+//          ^ variable.parameter
+//             ^^^ type.builtin
+  x.r#fn()
+//  ^^^^ function.call
+  x.0.1
+//  ^ property
+//    ^ property
+  Mod<T>.load()
+//       ^^^^ function.call
+  x.with { a, b => a + b }
+//  ^^^^ function.call
+//         ^ variable.parameter
+//            ^ variable.parameter
+  Box<i32> { value: 1 }
+//^^^ constructor
+//           ^^^^^ property
+  fmt"hi $x ${x.read()}"
+//^^^ tag
+//       ^^ string.special
+//          ^^ punctuation.special
+//              ^^^^ function.call
+  quote { $hole:i32 }
+//        ^ punctuation.special
+//         ^^^^ string.special.symbol
+}

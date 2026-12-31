@@ -1,0 +1,6 @@
+The upstream Blood grammar, scanner, editor files, examples and their
+adaptations retain Anomaly's MIT license. Tree-sitter files and runtime
+components retain the Tree-sitter MIT license. Full notices are in
+THIRD_PARTY_NOTICES.md.
+
+No additional license is granted here for original project code.

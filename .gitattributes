@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.wasm binary
+src/parser.c linguist-generated=true
+src/grammar.json linguist-generated=true
+src/node-types.json linguist-generated=true
+src/tree_sitter/* linguist-generated=true
+editors/**/highlights.scm linguist-generated=true
+# The "fail trailing space before newline member chain" case needs that space.
+test/corpus/regression.txt whitespace=-blank-at-eol

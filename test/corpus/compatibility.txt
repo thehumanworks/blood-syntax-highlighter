@@ -1,0 +1,412 @@
+==================================================
+Unicode text in comments and a bare CR before code
+==================================================
+
+#!/usr/bin/env blood ſK/// ſ doc / K// K note ſfn f() { ['ſ', 'K', '🌙'] }
+
+---
+
+(source_file
+  (shebang)
+  (doc_comment)
+  (line_comment)
+  (fn_item
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (statement
+        (primary
+          (list_expr
+            (primary
+              (char))
+            (primary
+              (char))
+            (primary
+              (char))))))))
+
+=================================
+Data constructor with leading dot
+=================================
+
+.Package { name: "tools" }
+
+---
+
+(source_file
+  (manifest_item
+    (field_initializer
+      name: (identifier)
+      value: (primary
+        (string
+          (string_content))))))
+
+================================================
+Workspace with comments between its dot and name
+================================================
+
+. // local
+Workspace { members: ["app"] }
+
+---
+
+(source_file
+  (manifest_item
+    (line_comment)
+    (field_initializer
+      name: (identifier)
+      value: (primary
+        (list_expr
+          (primary
+            (string
+              (string_content))))))))
+
+===========================
+Declarative migration rules
+===========================
+
+Migration { schema_version: 1, rules: [.Note { symbol: "foo", message: "gone" }] }
+
+---
+
+(source_file
+  (manifest_item
+    (field_initializer
+      name: (identifier)
+      value: (primary
+        (number)))
+    (field_initializer
+      name: (identifier)
+      value: (primary
+        (list_expr
+          (construct_expr
+            (implicit_variant
+              (identifier))
+            (field_initializer
+              name: (identifier)
+              value: (primary
+                (string
+                  (string_content))))
+            (field_initializer
+              name: (identifier)
+              value: (primary
+                (string
+                  (string_content))))))))))
+
+=========================================================
+Postfix catch covers the operator chain before coalescing
+=========================================================
+
+fn f() { a + b()? catch { e => 1 } ?? 2 }
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (statement
+        (binary_expr
+          left: (catch_expr
+            value: (binary_expr
+              left: (primary
+                (path
+                  (path_segment
+                    name: (identifier))))
+              right: (question_expr
+                (call_expr
+                  function: (primary
+                    (path
+                      (path_segment
+                        name: (identifier)))))))
+            (catch_arm
+              pattern: (primary
+                (path
+                  (path_segment
+                    name: (identifier))))
+              value: (primary
+                (number))))
+          right: (primary
+            (number)))))))
+
+=================================================
+Block catch with a destructured error and a guard
+=================================================
+
+fn f() { { read()? } catch { Error { index } if index > 0 => index, other => ? } }
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (statement
+        (catch_expr
+          value: (block
+            (statement
+              (question_expr
+                (call_expr
+                  function: (primary
+                    (path
+                      (path_segment
+                        name: (identifier))))))))
+          (catch_arm
+            pattern: (construct_expr
+              (path
+                (path_segment
+                  name: (identifier)))
+              (field_initializer
+                name: (identifier)))
+            guard: (binary_expr
+              left: (primary
+                (path
+                  (path_segment
+                    name: (identifier))))
+              right: (primary
+                (number)))
+            value: (primary
+              (path
+                (path_segment
+                  name: (identifier)))))
+          (catch_arm
+            pattern: (primary
+              (path
+                (path_segment
+                  name: (identifier))))))))))
+
+===================================================
+Identifier pins and function type ownership binders
+===================================================
+
+type Callback = fn(mut X, move Y) -> Z
+fn f() { g@#c4ed1b22(1) }
+
+---
+
+(source_file
+  (type_item
+    name: (identifier)
+    value: (fn_type
+      (type_path
+        (type_segment
+          (identifier)))
+      (type_path
+        (type_segment
+          (identifier)))
+      return: (type_path
+        (type_segment
+          (identifier)))))
+  (fn_item
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (statement
+        (call_expr
+          function: (primary
+            (path
+              (path_segment
+                name: (identifier)))
+            (pin))
+          (argument
+            value: (primary
+              (number))))))))
+
+====================================
+Numbered holes and pass through arms
+====================================
+
+fn f() { try { read() } catch { Bad => ?1: u64, _ => ? } }
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (statement
+        (try_expr
+          body: (block
+            (statement
+              (call_expr
+                function: (primary
+                  (path
+                    (path_segment
+                      name: (identifier)))))))
+          (catch_arm
+            pattern: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            value: (primary
+              (numbered_hole
+                (number)
+                type: (scalar_type))))
+          (catch_arm
+            pattern: (primary
+              (path
+                (path_segment
+                  name: (identifier))))))))))
+
+=====================================================================
+A tagged block with escapes, embedded quotes and nested interpolation
+=====================================================================
+
+fn f() {
+  html"""
+    ſ "heading" "" // K
+    \t$$ $title ${wrap("${1 + 2}")}
+    """
+  next()
+}
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (statement
+        (tagged_string
+          tag: (path
+            (path_segment
+              name: (identifier)))
+          body: (block_string
+            (string_content)
+            (string_content)
+            (string_content)
+            (string_content)
+            (string_content)
+            (string_content)
+            (string_content)
+            (escape_sequence)
+            (string_dollar)
+            (string_content)
+            (interpolation_name)
+            (string_content)
+            (interpolation_expression
+              (call_expr
+                function: (primary
+                  (path
+                    (path_segment
+                      name: (identifier))))
+                (argument
+                  value: (primary
+                    (string
+                      (interpolation_expression
+                        (binary_expr
+                          left: (primary
+                            (number))
+                          right: (primary
+                            (number)))))))))
+            (string_content))))
+      (statement
+        (call_expr
+          function: (primary
+            (path
+              (path_segment
+                name: (identifier)))))))))
+
+=========================================================
+Raw and block names keep their dollar expressions as text
+=========================================================
+
+test r#"cost $x"# {}
+prop """
+  ${"}"} $x $$
+  """ {}
+
+---
+
+(source_file
+  (test_item
+    name: (raw_string)
+    body: (block))
+  (test_item
+    name: (block_string
+      (string_content)
+      (string_content)
+      (string_content)
+      (string_content)
+      (string_content)
+      (string_dollar)
+      (string_content))
+    body: (block)))
+
+==============================================
+Byte and C strings distinguish escaped dollars
+==============================================
+
+fn f() { b"$x\xFF$$"; c"ſK$$\n" }
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (statement
+        (primary
+          (bytes_string
+            (string_dollar_raw)
+            (string_content)
+            (escape_sequence)
+            (string_dollar_raw)
+            (string_dollar_raw))))
+      (statement
+        (primary
+          (c_string
+            (string_content)
+            (string_dollar)
+            (escape_sequence)))))))
+
+=======================================================================
+An unfinished raw literal remains an error with nested apparent openers
+:error
+=======================================================================
+
+fn f() { r##"a
+r##"a
+r##"a
+
+---
+
+====================================
+A character holds exactly one scalar
+:error
+====================================
+
+fn f() { 'ab' }
+
+---
+
+====================================================
+A character cannot contain a literal carriage return
+:error
+====================================================
+
+fn f() { '' }
+
+---
+
+=============================
+A pin is adjacent to its name
+:error
+=============================
+
+fn f() { g @#abc(1) }
+
+---
+
+================================
+Pinned hash digits are lowercase
+:error
+================================
+
+fn f() { g@#ABC(1) }
+
+---

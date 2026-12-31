@@ -1,0 +1,6 @@
+("(" @open ")" @close)
+("[" @open "]" @close)
+("{" @open "}" @close)
+(type_parameters "<" @open ">" @close)
+(type_arguments "<" @open ">" @close)
+(interpolation_expression "${" @open "}" @close)

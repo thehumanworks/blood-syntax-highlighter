@@ -1,0 +1,11 @@
+{
+  "treeSitter": "0.26.11",
+  "inputs": {
+    "grammar.js": "f0a0d39e8194cc328076baa2d62b3af93c5fb42eb927b5a05b5080b482d926cd",
+    "tree-sitter.json": "4c09c25d7cf45d24dfb466d845ddaf8d07587a2a0db39c0a8651c35eff25bd34",
+    "src/parser.c": "bec71806c7700f1a790a56926a667b726c119887e1b9fc60596606d6bff841bc",
+    "src/scanner.c": "bcebe4fdb16e0e97ef950fbf5b871af20e328f235226e67402caae46fd68fd54",
+    "src/tree_sitter/parser.h": "180b893c8734778fd32f372dfbc27bd6ad1cd2221f26150b31256ff6716320d2"
+  },
+  "wasm": "04368e4ada5fb3658a7d376a23b1f84c0162091a7540fa568b7c6209900d45db"
+}

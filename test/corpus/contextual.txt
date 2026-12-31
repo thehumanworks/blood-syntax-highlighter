@@ -1,0 +1,463 @@
+==========================================================
+A question mark after try or fail propagates a local value
+==========================================================
+
+fn f(try: Result<u64, E>, fail: Result<u64, E>) {
+  let a = try?
+  let b = fail?
+  try?
+  0
+}
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier)
+            (type_arguments
+              (scalar_type)
+              (type_path
+                (type_segment
+                  (identifier)))))))
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier)
+            (type_arguments
+              (scalar_type)
+              (type_path
+                (type_segment
+                  (identifier))))))))
+    body: (block
+      (statement
+        (let_statement
+          pattern: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          value: (question_expr
+            (primary
+              (path
+                (path_segment
+                  name: (identifier)))))))
+      (statement
+        (let_statement
+          pattern: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          value: (question_expr
+            (primary
+              (path
+                (path_segment
+                  name: (identifier)))))))
+      (statement
+        (question_expr
+          (primary
+            (path
+              (path_segment
+                name: (identifier))))))
+      (statement
+        (primary
+          (number))))))
+
+======================================================
+A numbered operand after try or fail keeps the keyword
+======================================================
+
+fn f() { let x = try?1: u64; fail?2: E }
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (statement
+        (let_statement
+          pattern: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          value: (try_result_expr
+            operand: (primary
+              (numbered_hole
+                (number)
+                type: (scalar_type))))))
+      (statement
+        (fail_expr
+          (primary
+            (numbered_hole
+              (number)
+              type: (type_path
+                (type_segment
+                  (identifier))))))))))
+
+=====================================================
+Logical or and an explicitly typed closure after fail
+=====================================================
+
+fn f() { let b = fail || ready; fail || -> u64 1 }
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (statement
+        (let_statement
+          pattern: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          value: (binary_expr
+            left: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            right: (primary
+              (path
+                (path_segment
+                  name: (identifier)))))))
+      (statement
+        (fail_expr
+          (closure
+            return: (scalar_type)
+            body: (primary
+              (number))))))))
+
+=====================================================
+Conditional headers allow local names provide and try
+=====================================================
+
+fn f() { if provide { a } else { b }
+  if try
+  { 1 }
+}
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (statement
+        (if_expr
+          condition: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          then: (block
+            (statement
+              (primary
+                (path
+                  (path_segment
+                    name: (identifier))))))
+          else: (block
+            (statement
+              (primary
+                (path
+                  (path_segment
+                    name: (identifier))))))))
+      (statement
+        (if_expr
+          condition: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          then: (block
+            (statement
+              (primary
+                (number)))))))))
+
+==================================================================
+Function named catch after a try expression, then a real catch arm
+==================================================================
+
+fn f() {
+  let a = try { read()? }
+  catch(a)
+  try { read()? } catch { e => 0 }
+}
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (statement
+        (let_statement
+          pattern: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          value: (try_result_expr
+            operand: (block
+              (statement
+                (question_expr
+                  (call_expr
+                    function: (primary
+                      (path
+                        (path_segment
+                          name: (identifier)))))))))))
+      (statement
+        (call_expr
+          function: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          (argument
+            value: (primary
+              (path
+                (path_segment
+                  name: (identifier)))))))
+      (statement
+        (try_expr
+          body: (block
+            (statement
+              (question_expr
+                (call_expr
+                  function: (primary
+                    (path
+                      (path_segment
+                        name: (identifier))))))))
+          (catch_arm
+            pattern: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            value: (primary
+              (number))))))))
+
+==============================================================
+Minus adjacency across a newline changes expression boundaries
+==============================================================
+
+fn f() { x
+-1 }
+fn g() { x
+- 1 }
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (statement
+        (primary
+          (path
+            (path_segment
+              name: (identifier)))))
+      (statement
+        (unary_expr
+          (primary
+            (number))))))
+  (fn_item
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (statement
+        (binary_expr
+          left: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          right: (primary
+            (number)))))))
+
+============================================
+Newline leading pipe closures and bitwise or
+============================================
+
+fn f() { apply(
+  a
+  |f: (A) -> B| f
+)
+x
+|y + 1
+}
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (statement
+        (call_expr
+          function: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          (argument
+            value: (primary
+              (path
+                (path_segment
+                  name: (identifier)))))
+          (argument
+            value: (closure
+              (closure_parameter
+                name: (identifier)
+                type: (closure_type
+                  (closure_type_parameter
+                    type: (type_path
+                      (type_segment
+                        (identifier))))
+                  return: (type_path
+                    (type_segment
+                      (identifier)))))
+              body: (primary
+                (path
+                  (path_segment
+                    name: (identifier))))))))
+      (statement
+        (binary_expr
+          left: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          right: (binary_expr
+            left: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            right: (primary
+              (number))))))))
+
+=================================================
+Newline leading is as a field and a function name
+=================================================
+
+fn f() {
+  let s = S { a: x
+    is .None
+    is: 3 }
+  is(s)
+}
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (statement
+        (let_statement
+          pattern: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          value: (construct_expr
+            (path
+              (path_segment
+                name: (identifier)))
+            (field_initializer
+              name: (identifier)
+              value: (binary_expr
+                left: (primary
+                  (path
+                    (path_segment
+                      name: (identifier))))
+                right: (primary
+                  (implicit_variant
+                    (identifier)))))
+            (field_initializer
+              name: (identifier)
+              value: (primary
+                (number))))))
+      (statement
+        (call_expr
+          function: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          (argument
+            value: (primary
+              (path
+                (path_segment
+                  name: (identifier))))))))))
+
+============================================================
+Detached leading dot starts the next arm after an is pattern
+============================================================
+
+fn f() { match o { .Some(v) => v is .Less .None => false } }
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (statement
+        (match_expr
+          value: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          (match_arm
+            pattern: (call_expr
+              function: (primary
+                (implicit_variant
+                  (identifier)))
+              (argument
+                value: (primary
+                  (path
+                    (path_segment
+                      name: (identifier))))))
+            value: (binary_expr
+              left: (primary
+                (path
+                  (path_segment
+                    name: (identifier))))
+              right: (primary
+                (implicit_variant
+                  (identifier)))))
+          (match_arm
+            pattern: (primary
+              (implicit_variant
+                (identifier)))
+            value: (primary
+              (boolean))))))))
+
+===========================
+Try binds before coalescing
+===========================
+
+fn f() { try read() ?? 0 }
+
+---
+
+(source_file
+  (fn_item
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (statement
+        (binary_expr
+          left: (try_result_expr
+            operand: (call_expr
+              function: (primary
+                (path
+                  (path_segment
+                    name: (identifier))))))
+          right: (primary
+            (number)))))))
