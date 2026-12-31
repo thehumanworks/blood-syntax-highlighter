@@ -1,0 +1,11 @@
+id = "blood-syntax-highlighter"
+name = "Blood Syntax Highlighter"
+version = "0.1.0"
+schema_version = 1
+authors = ["Blood Syntax Highlighter contributors"]
+description = "Tree-sitter syntax highlighting, bracket matching, indentation and outline for Blood."
+repository = "https://github.com/thehumanworks/blood-syntax-highlighter"
+
+[grammars.blood]
+repository = "https://github.com/thehumanworks/blood-syntax-highlighter"
+rev = "2f43b34b7905b0266e0ec9bcb8b382b0823e2658"

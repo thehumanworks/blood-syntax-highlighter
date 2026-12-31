@@ -1,0 +1,17 @@
+namespace geometry
+
+/// A point on a two-dimensional grid.
+@derive(Eq)
+pub struct Point {
+    x: i64
+    y: i64
+}
+
+pub fn label(p: Point) -> str {
+    "(${p.x}, ${p.y})"
+}
+
+test "labels the origin" {
+    let origin = Point { x: 0, y: 0 }
+    assert label(origin) == "(0, 0)"
+}

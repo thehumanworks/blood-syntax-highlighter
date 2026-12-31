@@ -1,0 +1,75 @@
+/* Apply .blood to the containing code element. Override variables to customize. */
+.blood {
+  --blood-comment: #596879;
+  --blood-keyword: #972455;
+  --blood-type: #79580e;
+  --blood-function: #184eaa;
+  --blood-string: #116442;
+  --blood-literal: #6e38ae;
+  --blood-punctuation: #4d5c70;
+  --blood-variable: #243044;
+  color: var(--blood-variable);
+  background-color: #fff;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  tab-size: 4;
+}
+@media (prefers-color-scheme: dark) {
+  .blood {
+    --blood-comment: #a1afc5;
+    --blood-keyword: #ff8daa;
+    --blood-type: #f5ca81;
+    --blood-function: #95beff;
+    --blood-string: #8cdbaf;
+    --blood-literal: #d9afff;
+    --blood-punctuation: #c5cad6;
+    --blood-variable: #e8eaf0;
+    background-color: #101827;
+  }
+}
+.blood-comment,
+.blood-comment-documentation {
+  color: var(--blood-comment);
+  font-style: italic;
+}
+.blood-keyword,
+.blood-variable-builtin,
+.blood-attribute,
+.blood-tag {
+  color: var(--blood-keyword);
+}
+.blood-keyword {
+  font-weight: 600;
+}
+.blood-type,
+.blood-type-builtin,
+.blood-module,
+.blood-constructor {
+  color: var(--blood-type);
+}
+.blood-function,
+.blood-function-call {
+  color: var(--blood-function);
+}
+.blood-string,
+.blood-character {
+  color: var(--blood-string);
+}
+.blood-boolean,
+.blood-constant,
+.blood-number,
+.blood-string-escape,
+.blood-string-special,
+.blood-string-special-symbol,
+.blood-punctuation-special {
+  color: var(--blood-literal);
+}
+.blood-operator,
+.blood-punctuation-bracket,
+.blood-punctuation-delimiter {
+  color: var(--blood-punctuation);
+}
+.blood-property,
+.blood-variable,
+.blood-variable-parameter {
+  color: var(--blood-variable);
+}

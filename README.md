@@ -1,0 +1,80 @@
+# Blood Syntax Highlighter
+
+Highlight [Blood](https://github.com/anomalyco/blood) 0.0.28 in a web page,
+a terminal, Neovim, Zed or Cursor. The JavaScript API also exposes source
+ranges for custom renderers. Editors recognize `.blood` and `.🩸`, including
+the standard `package.blood` and `workspace.blood` manifests.
+
+## Try it
+
+From a checkout, use Node.js 22.18 or 24 and npm. The parser ships in C
+and WebAssembly form. You can run the browser demo and CLI without the Blood
+compiler or a Tree-sitter installation.
+
+```sh
+npm ci --ignore-scripts
+npm run build
+node dist/js/cli.js --color=always examples/points.blood
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+Open [the local demo](http://127.0.0.1:8000/). Edit the sample, paste your own
+code or copy escaped HTML for a code element. The demo works offline over
+localhost. With Blood 0.0.28 installed, you can also run the sample's test
+using `(cd examples && blood test --offline --engine vm)`.
+
+## Install an integration
+
+Run `npm run package` on Linux or macOS to build the full set in `artifacts/`.
+This step also needs Git, tar, unzip and a C compiler. Verify the resulting
+checksums with `(cd artifacts && shasum -a 256 -c SHA256SUMS)`. To build just
+one target, follow its linked guide. No registry publication is required.
+
+| Target                                   | Local artifact                                     | First step                                                                            |
+| ---------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [Web browsers](docs/web.md)              | `blood-web.tar.gz`                                 | Extract into a web root and serve over HTTP or HTTPS.                                 |
+| [Shells and terminals](docs/terminal.md) | `thehumanworks-blood-syntax-highlighter-0.1.0.tgz` | Install with npm and pipe source into `blood-highlight`.                              |
+| [Neovim](docs/native.md)                 | `blood-nvim-<platform>-<arch>.tar.gz`              | Extract the plugin under a native package `start` directory on the matching platform. |
+| [Zed](docs/native.md)                    | `blood-zed.tar.gz`                                 | Extract, run `node zed/prepare.mjs`, then use **zed: install dev extension**.         |
+| [Cursor and VS Code](docs/cursor.md)     | `blood-syntax-highlighter-0.1.0.vsix`              | Run **Extensions: Install from VSIX…** and select the archive.                        |
+
+## Use the library
+
+Install the local tarball in an application.
+
+```sh
+npm install ./artifacts/thehumanworks-blood-syntax-highlighter-0.1.0.tgz
+```
+
+```js
+import { highlight, renderHtml, renderAnsi } from "@thehumanworks/blood-syntax-highlighter"
+
+const result = await highlight("fn answer() -> u64 { 42 }")
+const html = renderHtml(result)
+const terminal = renderAnsi(result)
+for (const { start, end, scope } of result.tokens) {
+  console.log(scope, result.source.slice(start, end))
+}
+```
+
+See the [API and browser guide](docs/web.md) for repeated use, custom colors,
+worker integration, rendering boundaries and resource limits.
+
+## How the integrations fit together
+
+The browser, CLI, Neovim and Zed share the same [grammar](grammar.js),
+[scanner](src/scanner.c) and [highlight rules](queries/highlights.scm).
+Cursor uses a declarative [TextMate grammar](editors/cursor/blood.tmLanguage.json).
+Common fixtures compare both engines. A lexical grammar can assign different
+roles to names, calls and punctuation. Tree-sitter also recovers incomplete
+syntax. Use the Blood compiler for authoritative diagnostics.
+
+- [Architecture and alternatives](docs/architecture.md)
+- [Grammar coverage and known differences](docs/grammar.md)
+- [Query vocabulary and editor mappings](docs/queries.md)
+- [Formal specification and executable checks](spec/README.md)
+- [Verification and measurements](docs/verification.md)
+- [Contributing and updating Blood support](CONTRIBUTING.md)
+
+See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md)
+for the upstream terms that apply to the grammar, editor definitions and runtime.

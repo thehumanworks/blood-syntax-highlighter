@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Blood syntax highlighter</title>
+    <link rel="stylesheet" href="./js/theme.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <script type="module" src="./demo.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <svg width="36" height="40" viewBox="0 0 36 40" aria-hidden="true" fill="currentColor">
+          <path d="M18 0C14 7 2 18 2 25a16 15 0 0 0 32 0C34 18 22 7 18 0Z" />
+          <path d="m14 20-5 5 5 5m8-10 5 5-5 5" stroke="white" stroke-width="2.4" fill="none" />
+        </svg>
+        <h1>Blood syntax highlighter</h1>
+      </header>
+      <p>Edit the sample or paste Blood code. Highlighting runs locally in a web worker.</p>
+      <div class="panes">
+        <section>
+          <div class="bar">
+            <label for="source">Source</label>
+            <button id="reset" type="button">Reset sample</button>
+          </div>
+          <textarea
+            id="source"
+            wrap="off"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+          >
+{{SOURCE}}</textarea>
+        </section>
+        <section>
+          <div class="bar">
+            <h2 id="preview">Preview</h2>
+            <button id="copy" type="button" disabled>Copy HTML</button>
+          </div>
+          <pre class="blood" tabindex="0" aria-labelledby="preview"><code id="output"></code></pre>
+        </section>
+      </div>
+      <footer>
+        <output id="status" role="status">Loading highlighter…</output>
+        <span>Blood 0.0.28 · Tree-sitter</span>
+      </footer>
+    </main>
+  </body>
+</html>

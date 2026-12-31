@@ -1,0 +1,747 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Blood",
+  "scopeName": "source.blood",
+  "patterns": [
+    {
+      "include": "#common-leading"
+    },
+    {
+      "include": "#condition-head"
+    },
+    {
+      "include": "#keyword-control"
+    },
+    {
+      "include": "#keyword-concurrency"
+    },
+    {
+      "include": "#common-trailing"
+    }
+  ],
+  "repository": {
+    "common-leading": {
+      "patterns": [
+        {
+          "include": "#shebang"
+        },
+        {
+          "include": "#doc-comment"
+        },
+        {
+          "include": "#line-comment"
+        },
+        {
+          "include": "#pin"
+        },
+        {
+          "include": "#attribute"
+        },
+        {
+          "include": "#raw-string"
+        },
+        {
+          "include": "#test-name-block"
+        },
+        {
+          "include": "#test-name"
+        },
+        {
+          "include": "#block-string"
+        },
+        {
+          "include": "#bytes"
+        },
+        {
+          "include": "#c-string"
+        },
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#char"
+        },
+        {
+          "include": "#hole"
+        },
+        {
+          "include": "#member"
+        },
+        {
+          "include": "#tag"
+        },
+        {
+          "include": "#function-declaration"
+        },
+        {
+          "include": "#assertion-subject"
+        },
+        {
+          "include": "#expression-subject"
+        },
+        {
+          "include": "#type-declaration"
+        },
+        {
+          "include": "#binding"
+        },
+        {
+          "include": "#label"
+        },
+        {
+          "include": "#raw-identifier"
+        },
+        {
+          "include": "#storage-type"
+        },
+        {
+          "include": "#storage-modifier"
+        }
+      ]
+    },
+    "common-trailing": {
+      "patterns": [
+        {
+          "include": "#keyword-other"
+        },
+        {
+          "include": "#constant-language"
+        },
+        {
+          "include": "#self"
+        },
+        {
+          "include": "#self-type"
+        },
+        {
+          "include": "#number"
+        },
+        {
+          "include": "#scalar-type"
+        },
+        {
+          "include": "#constructor"
+        },
+        {
+          "include": "#function-call"
+        },
+        {
+          "include": "#type-name"
+        },
+        {
+          "include": "#operator"
+        },
+        {
+          "include": "#punctuation"
+        },
+        {
+          "include": "#identifier"
+        }
+      ]
+    },
+    "shebang": {
+      "match": "\\A\\x{FEFF}?#!.*",
+      "name": "comment.line.number-sign.blood"
+    },
+    "doc-comment": {
+      "match": "///.*",
+      "name": "comment.line.documentation.blood"
+    },
+    "line-comment": {
+      "comment": "Blood supports // and /// comments only (/* */ is refused).",
+      "match": "//.*",
+      "name": "comment.line.double-slash.blood"
+    },
+    "attribute": {
+      "comment": "Only consume the dotted name. Arguments use ordinary code rules, including nested strings and comments.",
+      "match": "(@)[ \\t\\x0B\\f]*((?:r#)?[A-Za-z_][A-Za-z0-9_]*+(?:\\.(?:r#)?[A-Za-z_][A-Za-z0-9_]*+)*)",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.annotation.blood"
+        },
+        "2": {
+          "name": "entity.name.attribute.blood"
+        }
+      }
+    },
+    "pin": {
+      "comment": "Hash pins use lower-case digits. An annotation begins with @ and a word instead.",
+      "match": "@#[0-9a-f]+",
+      "name": "constant.other.pin.blood"
+    },
+    "raw-string": {
+      "comment": "Raw string literal (`r\"...\"`, `r#\"...\"#`, ...): verbatim, no escapes or `$` interpolation; may span lines (`br\"`/`cr\"` are not supported).",
+      "begin": "\\b(r)(#*)\"",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.string.blood"
+        }
+      },
+      "end": "\"\\2",
+      "name": "string.quoted.double.raw.blood"
+    },
+    "string": {
+      "begin": "\"",
+      "end": "\"",
+      "name": "string.quoted.double.blood",
+      "patterns": [
+        {
+          "include": "#string-escape"
+        },
+        {
+          "include": "#string-dollar"
+        },
+        {
+          "include": "#interpolation-expression"
+        },
+        {
+          "include": "#interpolation-name"
+        }
+      ]
+    },
+    "block-string": {
+      "comment": "Line-aligned block string: opener `\"\"\"` ends its line, closer `\"\"\"` starts a line; `b\"\"\"`/`c\"\"\"` are refused.",
+      "begin": "\"\"\"(?=[ \\t]*$)",
+      "end": "^[ \\t]*\"\"\"(?!\")",
+      "name": "string.quoted.triple.blood",
+      "patterns": [
+        {
+          "include": "#string-escape"
+        },
+        {
+          "include": "#string-dollar"
+        },
+        {
+          "include": "#interpolation-expression"
+        },
+        {
+          "include": "#interpolation-name"
+        }
+      ]
+    },
+    "bytes": {
+      "begin": "\\b(b)\"(?!\"\")",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.string.blood"
+        }
+      },
+      "end": "\"",
+      "name": "string.quoted.double.bytes.blood",
+      "patterns": [
+        {
+          "include": "#byte-escape"
+        }
+      ]
+    },
+    "c-string": {
+      "begin": "\\b(c)\"(?!\"\")",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.string.blood"
+        }
+      },
+      "end": "\"",
+      "name": "string.quoted.double.c.blood",
+      "patterns": [
+        {
+          "include": "#c-escape"
+        },
+        {
+          "include": "#string-dollar"
+        }
+      ]
+    },
+    "char": {
+      "match": "'(?:\\\\(?:[\\\"'\\\\nrt0]|x[0-7][0-9a-fA-F]|u\\{\\+?[0-9a-fA-F]+\\})|[^\\\\'\\n\\r])'",
+      "name": "constant.character.blood"
+    },
+    "string-escape": {
+      "comment": "Ordinary hex escapes denote ASCII. The compiler validates Unicode scalar ranges.",
+      "match": "\\\\(?:[\\\"'\\\\nrt0]|x[0-7][0-9a-fA-F]|u\\{\\+?[0-9a-fA-F]+\\})",
+      "name": "constant.character.escape.blood"
+    },
+    "byte-escape": {
+      "match": "\\\\(?:[\\\"'\\\\nrt0]|x[0-9a-fA-F]{2})",
+      "name": "constant.character.escape.blood"
+    },
+    "c-escape": {
+      "match": "\\\\(?:[\\\"'\\\\nrt]|x(?!00)[0-7][0-9a-fA-F]|u\\{\\+?(?!0+\\})[0-9a-fA-F]+\\})",
+      "name": "constant.character.escape.blood"
+    },
+    "string-dollar": {
+      "match": "\\$\\$",
+      "name": "constant.character.escape.blood"
+    },
+    "test-name": {
+      "comment": "The compiler keeps $name and ${...} as text in test and property names. Match names starting on the same line.",
+      "begin": "\\b(test|prop)[ \\t\\x0B\\f]+(\")",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.blood"
+        },
+        "2": {
+          "name": "string.quoted.double.test.blood"
+        }
+      },
+      "end": "\"",
+      "endCaptures": {
+        "0": {
+          "name": "string.quoted.double.test.blood"
+        }
+      },
+      "contentName": "string.quoted.double.test.blood",
+      "patterns": [
+        {
+          "include": "#string-escape"
+        },
+        {
+          "include": "#string-dollar"
+        },
+        {
+          "include": "#name-hole"
+        }
+      ]
+    },
+    "test-name-block": {
+      "comment": "The compiler keeps $name and ${...} as text in test and property names. Match names starting on the same line.",
+      "begin": "\\b(test|prop)[ \\t\\x0B\\f]+(\"\"\"(?=[ \\t]*$))",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.blood"
+        },
+        "2": {
+          "name": "string.quoted.triple.test.blood"
+        }
+      },
+      "end": "^[ \\t]*\"\"\"(?!\")",
+      "endCaptures": {
+        "0": {
+          "name": "string.quoted.triple.test.blood"
+        }
+      },
+      "contentName": "string.quoted.triple.test.blood",
+      "patterns": [
+        {
+          "include": "#string-escape"
+        },
+        {
+          "include": "#string-dollar"
+        },
+        {
+          "include": "#name-hole"
+        }
+      ]
+    },
+    "name-hole": {
+      "begin": "\\$\\{",
+      "end": "\\}",
+      "patterns": [
+        {
+          "include": "#name-expression"
+        }
+      ]
+    },
+    "name-brace": {
+      "begin": "\\{",
+      "end": "\\}",
+      "patterns": [
+        {
+          "include": "#name-expression"
+        }
+      ]
+    },
+    "name-expression": {
+      "comment": "Balance nested literals inside a test name without exposing the contents as code. Skip r#r and other escaped tags before looking for literal prefixes.",
+      "patterns": [
+        {
+          "match": "\\br#[A-Za-z_][A-Za-z0-9_]*+"
+        },
+        {
+          "include": "#name-brace"
+        },
+        {
+          "include": "#raw-string"
+        },
+        {
+          "include": "#bytes"
+        },
+        {
+          "include": "#c-string"
+        },
+        {
+          "include": "#char"
+        },
+        {
+          "include": "#name-block"
+        },
+        {
+          "include": "#name-quoted"
+        }
+      ]
+    },
+    "name-block": {
+      "begin": "\"\"\"(?=[ \\t]*$)",
+      "end": "^[ \\t]*\"\"\"(?!\")",
+      "patterns": [
+        {
+          "include": "#string-escape"
+        },
+        {
+          "include": "#string-dollar"
+        },
+        {
+          "include": "#name-hole"
+        }
+      ]
+    },
+    "name-quoted": {
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "include": "#string-escape"
+        },
+        {
+          "include": "#string-dollar"
+        },
+        {
+          "include": "#name-hole"
+        }
+      ]
+    },
+    "hole": {
+      "comment": "Quote holes and splices: ${expr}, $(name), $name.",
+      "patterns": [
+        {
+          "include": "#interpolation-expression"
+        },
+        {
+          "include": "#splice"
+        },
+        {
+          "include": "#interpolation-name"
+        }
+      ]
+    },
+    "splice": {
+      "begin": "\\$\\(",
+      "end": "\\)",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.block.begin.blood"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.block.end.blood"
+        }
+      },
+      "name": "meta.embedded.line.blood",
+      "patterns": [
+        {
+          "include": "#paren-group"
+        },
+        {
+          "include": "$self"
+        }
+      ]
+    },
+    "interpolation-expression": {
+      "comment": "Nested `${expr}` interpolation; `#brace-group` balances inner `{}` and `$self` highlights the expression.",
+      "begin": "\\$\\{",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.begin.blood"
+        }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.end.blood"
+        }
+      },
+      "name": "meta.embedded.block.blood",
+      "patterns": [
+        {
+          "include": "#brace-group"
+        },
+        {
+          "include": "$self"
+        }
+      ]
+    },
+    "interpolation-name": {
+      "match": "\\$[A-Za-z_][A-Za-z0-9_]*+",
+      "name": "variable.interpolation.blood"
+    },
+    "brace-group": {
+      "begin": "\\{",
+      "end": "\\}",
+      "patterns": [
+        {
+          "include": "#brace-group"
+        },
+        {
+          "include": "$self"
+        }
+      ],
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.block.begin.blood"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.block.end.blood"
+        }
+      }
+    },
+    "paren-group": {
+      "begin": "\\(",
+      "end": "\\)",
+      "patterns": [
+        {
+          "include": "#paren-group"
+        },
+        {
+          "include": "#bracket-group"
+        },
+        {
+          "include": "$self"
+        }
+      ],
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.block.begin.blood"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.block.end.blood"
+        }
+      }
+    },
+    "bracket-group": {
+      "begin": "\\[",
+      "end": "\\]",
+      "patterns": [
+        {
+          "include": "#paren-group"
+        },
+        {
+          "include": "#bracket-group"
+        },
+        {
+          "include": "$self"
+        }
+      ],
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.block.begin.blood"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.block.end.blood"
+        }
+      }
+    },
+    "member": {
+      "comment": "Member keywords lose their keyword role. Parse consecutive tuple indices as distinct fields. The compiler checks restrictions on mut and move.",
+      "match": "(\\.)[ \\t\\x0B\\f]*(?:([0-9]+)\\b|((?:r#)?[A-Za-z_][A-Za-z0-9_]*+)(?=\")|([A-Z][A-Za-z0-9_]*+)|((?:r#)?[A-Za-z_][A-Za-z0-9_]*+)(?=(?:[ \\t\\x0B\\f]*\\(|(?:::)?<[^\\n;{}()]{1,192}>[ \\t\\x0B\\f]*\\())|((?:r#)?[A-Za-z_][A-Za-z0-9_]*+))",
+      "captures": {
+        "1": {
+          "name": "punctuation.accessor.blood"
+        },
+        "2": {
+          "name": "constant.numeric.index.blood"
+        },
+        "3": {
+          "name": "entity.name.function.tag.blood"
+        },
+        "4": {
+          "name": "variable.other.enummember.blood"
+        },
+        "5": {
+          "name": "entity.name.function.blood"
+        },
+        "6": {
+          "name": "variable.other.property.blood"
+        }
+      }
+    },
+    "tag": {
+      "comment": "Ordinary, contextual and escaped names can tag an adjacent string. Literal prefixes take precedence.",
+      "match": "\\b(?!(?:namespace|priv|fn|struct|enum|const|test|requires|ensures|mut|move|let|if|else|match|loop|for|recur|continue|while|return|break|region|self|Self|true|false|_)\\b)(?:r#)?[A-Za-z_][A-Za-z0-9_]*+(?=\")",
+      "name": "entity.name.function.tag.blood"
+    },
+    "function-declaration": {
+      "comment": "A final dotted method name is handled by member rules.",
+      "match": "\\b(fn)[ \\t\\x0B\\f]+((?:r#)?[A-Za-z_][A-Za-z0-9_]*+)(?![.A-Za-z0-9_])",
+      "captures": {
+        "1": {
+          "name": "storage.type.blood"
+        },
+        "2": {
+          "name": "entity.name.function.blood"
+        }
+      }
+    },
+    "type-declaration": {
+      "match": "\\b(struct|enum|trait|type|service|layer|bundle)[ \\t\\x0B\\f]+((?:r#)?[A-Za-z_][A-Za-z0-9_]*+)",
+      "captures": {
+        "1": {
+          "name": "storage.type.blood"
+        },
+        "2": {
+          "name": "entity.name.type.blood"
+        }
+      }
+    },
+    "binding": {
+      "match": "\\b(let|const)[ \\t\\x0B\\f]+((?:r#)?[A-Za-z_][A-Za-z0-9_]*+)(?=[ \\t\\x0B\\f]*[:=])",
+      "captures": {
+        "1": {
+          "name": "keyword.other.blood"
+        },
+        "2": {
+          "name": "variable.other.blood"
+        }
+      }
+    },
+    "label": {
+      "match": "\\b(?:r#)?[A-Za-z_][A-Za-z0-9_]*+(?=[ \\t\\x0B\\f]*:(?!:))",
+      "name": "variable.other.property.blood"
+    },
+    "raw-identifier": {
+      "comment": "Raw identifiers (`r#fn`, `r#requires`, `r#test`) are plain identifiers, not keywords.",
+      "match": "\\br#[A-Za-z_][A-Za-z0-9_]*+",
+      "name": "variable.other.blood"
+    },
+    "storage-type": {
+      "match": "\\b(fn|struct|enum|trait|impl|service|layer|bundle|type|test|prop|namespace)\\b",
+      "name": "storage.type.blood"
+    },
+    "storage-modifier": {
+      "match": "\\b(?:(?:pub|priv|mut|move|linear|shareable|extern|default)|(?:view|dyn)(?=[ \\t\\x0B\\f]+[A-Za-z_\\[(]))\\b",
+      "name": "storage.modifier.blood"
+    },
+    "condition-head": {
+      "comment": "Condition, scrutinee, iterable, and contract heads end before `{`, so contextual concurrency words stay identifiers unless nested inside `(...)` or `[...]`.",
+      "begin": "(?<![.#$])\\b(?:(if|while|match|for)|(requires|ensures))\\b",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.blood"
+        },
+        "2": {
+          "name": "keyword.other.blood"
+        }
+      },
+      "end": "(?=[{};\\)\\]]|=>|(?<![=!<>+\\-*/%&|^.])=(?![=>]))",
+      "patterns": [
+        {
+          "comment": "Inside a loop, condition or contract, layer in and service is are expressions.",
+          "match": "(?<![.#$])\\b(?:layer|service|trait|type|bundle)(?=[ \\t\\x0B\\f]+(?:in|is)\\b)",
+          "name": "variable.other.blood"
+        },
+        {
+          "include": "#common-leading"
+        },
+        {
+          "include": "#paren-group"
+        },
+        {
+          "include": "#bracket-group"
+        },
+        {
+          "include": "#keyword-control"
+        },
+        {
+          "include": "#common-trailing"
+        }
+      ]
+    },
+    "keyword-control": {
+      "match": "\\b(if|else|match|loop|while|for|in|continue|return|break|try|catch|defer|errdefer|provide)\\b",
+      "name": "keyword.control.blood"
+    },
+    "keyword-concurrency": {
+      "match": "(?<![.#$])\\b(?:(scope)(?=\\s*(?:\\{|\\(\\s*max_concurrency\\s*=))|(with_timeout)(?=\\s*\\()|(fork|all|race_ok|race)(?=\\s*\\{))",
+      "name": "keyword.control.blood"
+    },
+    "keyword-other": {
+      "match": "\\b(let|const|requires|ensures|needs|fails|where|from|is|assert|fail|quote(?=\\s*\\{))\\b",
+      "name": "keyword.other.blood"
+    },
+    "constant-language": {
+      "match": "\\b(true|false)\\b",
+      "name": "constant.language.blood"
+    },
+    "self": {
+      "match": "\\bself\\b",
+      "name": "variable.language.blood"
+    },
+    "self-type": {
+      "match": "\\bSelf\\b",
+      "name": "support.type.primitive.blood"
+    },
+    "number": {
+      "comment": "Lexical shape only. Integer bounds and scalar validity belong to Blood. Possessive repeats bound work on long digit runs.",
+      "match": "\\b(?:0[xX][0-9a-fA-F][0-9a-fA-F_]*+(?<!_)(?:[iu](?:8|16|32|64))?|0[oO][0-7][0-7_]*+(?<!_)(?:[iu](?:8|16|32|64))?|0[bB][01][01_]*+(?<!_)(?:[iu](?:8|16|32|64))?|[0-9][0-9_]*+(?<!_)[iu](?:8|16|32|64)|[0-9][0-9_]*+(?:(?<!_)\\.[0-9][0-9_]*+)?(?:(?<!_)[Ee][+-]?[0-9][0-9_]*+)?(?:f(?:32|64)|(?<!_)))\\b",
+      "name": "constant.numeric.blood"
+    },
+    "scalar-type": {
+      "comment": "12 WIRE_SCALARS plus prelude `str` and `simd<...>`/`buf<...>` (`String`/`Substring` are refused surface type heads).",
+      "match": "(?<!\\.)\\b(bool|str|u8|u16|u32|u64|i8|i16|i32|i64|f16|f32|f64)\\b|\\b(simd|buf)(?=\\s*<)",
+      "name": "support.type.primitive.blood"
+    },
+    "constructor": {
+      "match": "\\b(?:Package|Workspace|Migration)(?=[ \\t\\x0B\\f]*\\{)",
+      "name": "variable.other.enummember.blood"
+    },
+    "function-call": {
+      "comment": "Use bounded lookahead for same-line generic calls. Angle brackets in comparisons can be ambiguous.",
+      "match": "\\b[a-z_][A-Za-z0-9_]*+(?=(?:[ \\t\\x0B\\f]*\\(|(?:::)?<[^\\n;{}()]{1,192}>[ \\t\\x0B\\f]*\\())",
+      "name": "entity.name.function.blood"
+    },
+    "type-name": {
+      "match": "\\b[A-Z][A-Za-z0-9_]*+\\b",
+      "name": "entity.name.type.blood"
+    },
+    "operator": {
+      "match": "->|=>|==|!=|<=|>=|<<=|>>=|<<|>>|&&|\\|\\||\\?\\?|\\.\\.=|\\.\\.\\.|\\.\\.|[+\\-*/%&|^]=|[+\\-*/%&|^!~=<>?]",
+      "name": "keyword.operator.blood"
+    },
+    "punctuation": {
+      "match": "::|[.,;:()\\[\\]{}]",
+      "name": "punctuation.separator.blood"
+    },
+    "identifier": {
+      "match": "\\b[A-Za-z_][A-Za-z0-9_]*+",
+      "name": "variable.other.blood"
+    },
+    "assertion-subject": {
+      "comment": "Keep assert layer is ... in expression context. A declaration may legitimately name a type is.",
+      "match": "(?<![.#$])\\b(assert)[ \\t\\x0B\\f]+(layer|service|trait|type|bundle)(?=[ \\t\\x0B\\f]+is\\b)",
+      "captures": {
+        "1": {
+          "name": "keyword.other.blood"
+        },
+        "2": {
+          "name": "variable.other.blood"
+        }
+      }
+    },
+    "expression-subject": {
+      "comment": "An open delimiter or operator can introduce an expression such as (layer is .Ready). Keep is and in legal as declaration names elsewhere.",
+      "match": "(?<=[=(\\[,+*/%&|^!~>\\-])[ \\t\\x0B\\f]*+(layer|service|trait|type|bundle)(?=[ \\t\\x0B\\f]+is\\b)",
+      "captures": {
+        "1": {
+          "name": "variable.other.blood"
+        }
+      }
+    }
+  },
+  "comment": "Adapted from Blood 0.0.28 editors/textmate, copyright (c) 2026 Anomaly. See THIRD_PARTY_NOTICES.md for the MIT license."
+}

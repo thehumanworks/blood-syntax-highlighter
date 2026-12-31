@@ -1,0 +1,73 @@
+{
+  "name": "@thehumanworks/blood-syntax-highlighter",
+  "version": "0.1.0",
+  "description": "Syntax highlighting for Blood in browsers, shells and editors",
+  "repository": "github:thehumanworks/blood-syntax-highlighter",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/js/index.d.ts",
+      "import": "./dist/js/index.js"
+    },
+    "./theme.css": "./dist/js/theme.css",
+    "./tree-sitter-blood.wasm": "./dist/js/tree-sitter-blood.wasm",
+    "./queries/highlights.scm": "./queries/highlights.scm"
+  },
+  "bin": {
+    "blood-highlight": "./dist/js/cli.js"
+  },
+  "files": [
+    "dist/js",
+    "dist/index.html",
+    "dist/demo.css",
+    "dist/demo.js",
+    "dist/worker.js",
+    "examples/points.blood",
+    "examples/package.blood",
+    "examples/highlight.mjs",
+    "queries/highlights.scm",
+    "docs",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "sync": "node scripts/sync-queries.mjs",
+    "check:sync": "node scripts/sync-queries.mjs --check",
+    "build": "node scripts/build.mjs",
+    "build:wasm": "node scripts/wasm.mjs",
+    "build:editors": "node scripts/native.mjs && node scripts/cursor.mjs package",
+    "check:wasm": "node scripts/wasm.mjs --check",
+    "check:types": "tsc --noEmit",
+    "lint": "eslint lib scripts tests spec examples && prettier --check .",
+    "format": "prettier --write .",
+    "spec": "python3 spec/check.py && python3 spec/runtime.py && node spec/model.mjs && node spec/terminal.mjs && node spec/lexical.mjs && node spec/queries.mjs && node spec/cursor.mjs",
+    "test": "npm run build && node --test --test-concurrency=1 tests/*.test.mjs tests/*/*.test.mjs",
+    "test:native": "node tests/native/smoke.mjs",
+    "test:cursor": "node scripts/cursor.mjs smoke",
+    "test:corpus": "node scripts/corpus.mjs",
+    "benchmark": "node scripts/benchmark.mjs",
+    "package": "npm run build && npm run build:editors && node scripts/package.mjs",
+    "smoke": "node tests/package.mjs && node tests/terminal/smoke.mjs && npm run test:native && npm run test:cursor",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/emscripten": "1.41.5",
+    "@types/node": "22.20.8",
+    "@vscode/vsce": "4.1.1",
+    "eslint": "10.17.0",
+    "globals": "17.4.0",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.79.0",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.4.1",
+    "web-tree-sitter": "0.26.13"
+  }
+}
