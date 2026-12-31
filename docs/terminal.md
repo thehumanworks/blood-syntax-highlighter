@@ -13,7 +13,7 @@ tarball and install its command under your home directory.
 ```sh
 npm ci
 npm pack
-npm install --global --prefix "$HOME/.local" ./thehumanworks-blood-syntax-highlighter-0.1.0.tgz
+npm install --global --prefix "$HOME/.local" ./thehumanworks-blood-syntax-highlighter-0.1.1.tgz
 export PATH="$HOME/.local/bin:$PATH"
 blood-highlight --version
 ```
@@ -66,23 +66,51 @@ Apply the first matching rule.
 | Standard output [is a terminal](https://nodejs.org/api/process.html#a-note-on-process-io) | On    |
 | Otherwise                                                                                 | Off   |
 
-The renderer uses your terminal's 16-color palette. Keywords are magenta,
-strings green, function names blue, types yellow and numbers cyan. Variables
-and grouping punctuation use your default foreground.
+## Choose a palette
+
+On a 24-bit terminal, use `--palette=truecolor` for the [Blood website](https://blood-lang.org/)
+colors on a dark background. **Use `--palette=light` on a white or light background**
+so function names and types stay visible. Use `--palette=ansi16` for the terminal's
+own colors. All three palettes leave the background alone.
+
+```sh
+blood-highlight --palette=truecolor demo.blood
+blood-highlight --palette=light demo.blood
+blood-highlight --palette=ansi16 demo.blood
+blood-highlight --color=always --palette=truecolor demo.blood | less -R
+```
+
+The default `--palette=auto` selects truecolor if `COLORTERM` is `truecolor`
+or `24bit` (case insensitive) and `ansi16` otherwise. It does not detect
+the background, so select `light` explicitly. You can also write
+`--palette truecolor`. The last palette flag wins. Selecting a palette never
+turns color on by itself, so pipes and `--no-color` still follow the rules above.
+
+| Role                                     | Truecolor | Light     | ANSI 16            |
+| ---------------------------------------- | --------- | --------- | ------------------ |
+| Keywords and booleans                    | `#dc1f3a` | `#dc1f3a` | Red                |
+| Variables and properties                 | `#e3e1dd` | `#292725` | Default foreground |
+| Types, modules and constants             | `#a8a195` | `#685f52` | Default foreground |
+| Functions, calls and attributes          | `#ffffff` | `#0a0a0a` | Default foreground |
+| Strings, characters and numbers          | `#d1bc8c` | `#765a21` | Yellow             |
+| Comments, operators and most punctuation | `#686868` | `#686868` | Bright black       |
 
 ## Use the renderer from Node.js
 
 Install the same tarball locally in your application with
-`npm install ./thehumanworks-blood-syntax-highlighter-0.1.0.tgz`. Run this example as an ES module.
+`npm install ./thehumanworks-blood-syntax-highlighter-0.1.1.tgz`. Run this example as an ES module.
 
 ```js
 import { highlight, renderAnsi } from "@thehumanworks/blood-syntax-highlighter"
 
 const result = await highlight("pub fn answer() -> i64 { 42 }\n")
-process.stdout.write(renderAnsi(result, { color: !!process.stdout.isTTY }))
+process.stdout.write(renderAnsi(result, { color: !!process.stdout.isTTY, palette: "truecolor" }))
 ```
 
-The library defaults to color. The CLI applies the environment rules above.
+The library defaults to `{ color: true, palette: "ansi16" }`. Pass
+`{ palette: "truecolor" }` for dark backgrounds, `{ palette: "light" }` for
+light backgrounds or `{ color: false }` for plain text.
+Only the CLI reads environment variables and accepts `auto`.
 The renderer checks the token partition and accepts only known scopes.
 
 ## Output and failures
@@ -125,5 +153,5 @@ node tests/terminal/smoke.mjs
 The independent model enumerates Unicode scalar values and checks CR and LF
 handling over triples of representative characters. It explores reachable
 style and CRLF states, checking each output against a terminal monitor. It
-assumes valid token boundaries and the specified color palette. Differential
-tests exercise the actual renderer with every scalar and randomized token cuts.
+assumes valid token boundaries and checks all three foreground palettes. Differential
+tests exercise each palette with every scalar and randomized token cuts.

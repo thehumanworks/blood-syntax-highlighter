@@ -108,16 +108,16 @@ In Node, import the same functions from `@thehumanworks/blood-syntax-highlighter
 The package exposes ESM and TypeScript declarations. Install it from the npm
 tarball described in the [README](../README.md).
 
-| API                                       | Contract                                                           |
-| ----------------------------------------- | ------------------------------------------------------------------ |
-| `highlight(source, options?)`             | Returns a promise for one `Highlight` and disposes its parser.     |
-| `createHighlighter()`                     | Returns a promise for a reusable highlighter with its own parser.  |
-| `highlighter.highlight(source, options?)` | Synchronously parses one document.                                 |
-| `highlighter.dispose()`                   | Releases the parser. Calling twice is safe.                        |
-| `renderHtml(result)`                      | Returns an escaped HTML fragment for a code element.               |
-| `renderAnsi(result, { color })`           | Returns safe [terminal text](terminal.md). Color defaults to true. |
-| `scopes`                                  | Lists all 27 public scope names.                                   |
-| `MAX_SOURCE_LENGTH`                       | Maximum accepted JavaScript string length.                         |
+| API                                       | Contract                                                                    |
+| ----------------------------------------- | --------------------------------------------------------------------------- |
+| `highlight(source, options?)`             | Returns a promise for one `Highlight` and disposes its parser.              |
+| `createHighlighter()`                     | Returns a promise for a reusable highlighter with its own parser.           |
+| `highlighter.highlight(source, options?)` | Synchronously parses one document.                                          |
+| `highlighter.dispose()`                   | Releases the parser. Calling twice is safe.                                 |
+| `renderHtml(result)`                      | Returns an escaped HTML fragment for a code element.                        |
+| `renderAnsi(result, { color, palette })`  | Returns [terminal text](terminal.md#choose-a-palette). Defaults to ANSI 16. |
+| `scopes`                                  | Lists all 27 public scope names.                                            |
+| `MAX_SOURCE_LENGTH`                       | Maximum accepted JavaScript string length.                                  |
 
 The first caller starts the runtime. Concurrent calls share its promise,
 compiled language and query. A loading failure clears the promise so the

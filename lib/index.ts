@@ -5,7 +5,7 @@ export {
   type Highlighter,
 } from "./highlight.js"
 export { renderHtml } from "./html.js"
-export { renderAnsi } from "./terminal.js"
+export { type Palette, renderAnsi } from "./terminal.js"
 export {
   HighlightLimitError,
   MAX_SOURCE_LENGTH,

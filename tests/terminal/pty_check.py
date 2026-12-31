@@ -9,7 +9,7 @@ import tty
 
 def invoke(output, args=(), **overrides):
     env = os.environ.copy()
-    for name in ("NO_COLOR", "FORCE_COLOR", "CLICOLOR", "CLICOLOR_FORCE"):
+    for name in ("NO_COLOR", "FORCE_COLOR", "CLICOLOR", "CLICOLOR_FORCE", "COLORTERM"):
         env.pop(name, None)
     env["TERM"] = "xterm"
     env.update(overrides)
@@ -23,7 +23,7 @@ def invoke(output, args=(), **overrides):
     )
 
 
-def tty_case(expect_color, args=(), **env):
+def tty_case(expect_color, args=(), *, rgb=False, **env):
     master, slave = os.openpty()
     try:
         # The default line discipline converts LF into CRLF on output.
@@ -32,7 +32,12 @@ def tty_case(expect_color, args=(), **env):
         child.check_returncode()
         os.set_blocking(master, False)
         data = os.read(master, 1024)
-        if child.stderr or (b"\033[35mpub" in data) != expect_color or not data.endswith(b"\r\n"):
+        red = b"\033[38;2;220;31;58m" if rgb else b"\033[31m"
+        correct = data.startswith(red + b"pub\033[0m") if expect_color else b"\033" not in data
+        if rgb and expect_color:
+            name = b"10;10;10" if "--palette=light" in args else b"255;255;255"
+            correct &= b"\033[38;2;" + name + b"mf\033[0m" in data
+        if child.stderr or not correct or not data.endswith(b"\r\n"):
             raise AssertionError((args, env, data, child.stderr))
     finally:
         os.close(master)
@@ -47,6 +52,11 @@ tty_case(False, TERM="dumb")
 tty_case(True, TERM="dumb", CLICOLOR_FORCE="1")
 tty_case(True, ["--color", "always"], NO_COLOR="1")
 tty_case(False, ["--no-color"], FORCE_COLOR="1")
+tty_case(True, rgb=True, COLORTERM="truecolor")
+tty_case(True, rgb=True, COLORTERM="24bit")
+tty_case(True, ["--palette=ansi16"], COLORTERM="truecolor")
+tty_case(True, ["--palette=light"], rgb=True, COLORTERM="truecolor")
+tty_case(False, ["--palette=truecolor"], NO_COLOR="1")
 
 with tempfile.TemporaryDirectory() as directory:
     # A lossy argv decode must never silently select this valid sibling.

@@ -14,7 +14,7 @@ compiler or a Tree-sitter installation.
 ```sh
 npm ci --ignore-scripts
 npm run build
-node dist/js/cli.js --color=always examples/points.blood
+node dist/js/cli.js --color=always --palette=truecolor examples/points.blood
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
@@ -32,6 +32,9 @@ are white, types warm grey, literals gold and comments italic grey. Choose
 
 - **Web** — Use `<pre class="blood" data-theme="dark">` to pin this look.
   Omit `data-theme` to follow the browser's preference.
+- **Terminal** — On a 24-bit terminal, use `blood-highlight --palette=truecolor`
+  on a dark background or `--palette=light` on a light one. The automatic
+  fallback uses your terminal's red, yellow, grey and default foreground.
 - **Neovim** — Dark backgrounds get Blood-specific colors automatically.
   Use `termguicolors` for exact RGB.
 - **Zed** — Install both `zed` and `zed/blood-dark` from the same archive as
@@ -70,7 +73,7 @@ import { highlight, renderHtml, renderAnsi } from "@thehumanworks/blood-syntax-h
 
 const result = await highlight("fn answer() -> u64 { 42 }")
 const html = renderHtml(result)
-const terminal = renderAnsi(result)
+const terminal = renderAnsi(result, { palette: "truecolor" })
 for (const { start, end, scope } of result.tokens) {
   console.log(scope, result.source.slice(start, end))
 }

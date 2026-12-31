@@ -54,7 +54,7 @@ emphasize every occurrence, including ordinary conditions.
 | Punctuation, operators and italic comments | `#686868` | `=>`, `// note`               |
 
 [One palette](../scripts/palette.mjs) maps all 27 query roles to those
-colors. The CSS, Neovim groups and Zed theme use that mapping. Cursor maps
+colors. The CSS, terminal, Neovim groups and Zed theme use that mapping. Cursor maps
 its own TextMate selectors and semantic token types to the same colors.
 The palette is a rendering choice. Token boundaries, source bytes, public
 scope names and parser inputs stay independent of the theme. TextMate,
@@ -62,7 +62,10 @@ Tree-sitter and semantic token providers may classify particular names
 differently, for example a constant reference without its declaration.
 
 The browser's light and increased-contrast variants adapt the palette for
-readability. Neovim preserves the user's background and existing Blood
+readability. The two RGB terminal modes share the browser's standard
+foregrounds. The 16-color fallback leaves neutral names in the terminal's
+default foreground to keep functions readable on a white background.
+Neovim preserves the user's background and existing Blood
 highlights. Zed and Cursor expose optional window-wide themes. A theme does
 not switch itself on during installation.
 

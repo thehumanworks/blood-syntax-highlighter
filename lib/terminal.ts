@@ -1,35 +1,30 @@
-import { validate, type Highlight, type Scope } from "./types.js"
+import { LIGHT_THEME, THEME } from "./generated.js"
+import { scopes, validate, type Highlight, type Scope } from "./types.js"
 
-// Use the terminal's palette. Keep all SGR parameters independent of source text.
-const palette = {
-  comment: 90,
-  "comment.documentation": 90,
-  variable: 0,
-  "variable.builtin": 95,
-  "variable.parameter": 33,
-  module: 36,
-  property: 0,
-  tag: 35,
-  type: 33,
-  "type.builtin": 33,
-  function: 34,
-  "function.call": 34,
-  constructor: 33,
-  attribute: 35,
-  constant: 36,
-  character: 32,
-  number: 36,
-  boolean: 36,
-  string: 32,
-  "string.escape": 95,
-  "string.special": 95,
-  "string.special.symbol": 95,
-  keyword: 35,
-  operator: 36,
-  "punctuation.bracket": 0,
-  "punctuation.delimiter": 0,
-  "punctuation.special": 95,
-} satisfies Record<Scope, 0 | 31 | 32 | 33 | 34 | 35 | 36 | 90 | 91 | 95>
+export type Palette = "ansi16" | "truecolor" | "light"
+
+function foreground(hex: string): string {
+  if (!/^#[0-9a-f]{6}$/.test(hex)) throw new Error("Invalid terminal theme color")
+  const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  return `\x1b[38;2;${rgb.join(";")}m`
+}
+
+// Leave neutral text in the terminal foreground so it works on light backgrounds too.
+const fallback = new Map<string, string>([
+  [THEME.keyword, "\x1b[31m"],
+  [THEME.string, "\x1b[33m"],
+  [THEME.comment, "\x1b[90m"],
+])
+
+// Construct the SGR sequences once. No parameter comes from source text.
+const colors = new Map<Scope, Record<Palette, string>>()
+for (const scope of scopes) {
+  colors.set(scope, {
+    ansi16: fallback.get(THEME[scope]) ?? "",
+    truecolor: foreground(THEME[scope]),
+    light: foreground(LIGHT_THEME[scope]),
+  })
+}
 
 const hazards = /[\p{Cc}\p{Bidi_Control}\p{Zl}\p{Zp}]/gu
 
@@ -48,19 +43,30 @@ export function diagnosticText(value: string): string {
   return value.replace(hazards, quote)
 }
 
-function paint(text: string, style: number): string {
+function paint(text: string, style: string): string {
   if (!text) return ""
   const safe = text.replace(hazards, (c) => (c === "\t" ? c : quote(c)))
-  return style ? `\x1b[${style}m${safe}\x1b[0m` : safe
+  return style ? `${style}${safe}\x1b[0m` : safe
 }
 
 /** Render a validated highlight result. Control quoting also applies when color is off. */
-export function renderAnsi(result: Highlight, options: { color?: boolean } = {}): string {
+export function renderAnsi(
+  result: Highlight,
+  options: { color?: boolean; palette?: Palette } = {},
+): string {
   validate(result)
+  const { color = true, palette = "ansi16" } = options
+  if (palette !== "ansi16" && palette !== "truecolor" && palette !== "light")
+    throw new TypeError("Invalid terminal palette")
   const { source, tokens } = result
   let output = ""
   for (const { scope, start, end } of tokens) {
-    const style = options.color !== false && scope !== null ? palette[scope] : 0
+    let style = ""
+    if (color && scope !== null) {
+      const entry = colors.get(scope)
+      if (!entry) throw new Error("Unmapped terminal theme color")
+      style = entry[palette]
+    }
     let from = start
     for (let i = start; i < end; ++i) {
       // Look across token edges so even a split CRLF stays contiguous and unstyled.

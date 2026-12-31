@@ -45,6 +45,18 @@ C parser counts bytes. Neither interpretation counts glyphs or display columns.
    density separately. Cooperative budgets are best effort. UI clients needing
    a hard deadline should run the synchronous work in a terminable worker.
 
+## Palette contract
+
+The dark and light RGB terminal palettes must match the corresponding
+browser foregrounds for every public scope at ordinary contrast. Changing
+themes preserves the source, token boundaries and escaped HTML fragment.
+Terminals never receive a command to set their background. The ANSI fallback
+uses only red, yellow, bright black, reset and the default foreground.
+The [terminal model](terminal.mjs) enumerates the allowed transitions for
+the finite palette. [Browser tests](../tests/browser.mjs) compare rendered
+CSS with actual escape sequences. These checks do not establish how an
+individual terminal maps its 16 named colors to pixels.
+
 ## Proof obligations
 
 For the capture sweep, sort by start ascending, end descending and pattern

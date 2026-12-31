@@ -38,8 +38,9 @@ try {
   const source = "pub fn f() -> i64 { 42 }\n"
   writeFileSync(join(cwd, file), source)
   const script = `set -eu
-    blood-highlight --color=always -- "$1"
-    printf '%s' "$2" | blood-highlight --no-color -`
+    blood-highlight --color=always --palette=truecolor -- "$1"
+    blood-highlight --color=always --palette=light -- "$1"
+    printf '%s' "$2" | blood-highlight --no-color --palette=truecolor -`
   for (const [shell, args] of [
     ["sh", []],
     ["bash", ["--noprofile", "--norc"]],
@@ -58,9 +59,10 @@ try {
     assert.ifError(result.error)
     assert.equal(result.status, 0, result.stderr)
     assert.equal(result.stderr, "")
-    assert.match(result.stdout, /^\x1b\[35mpub\x1b\[0m/)
+    assert.match(result.stdout, /^\x1b\[38;2;220;31;58mpub\x1b\[0m/)
+    assert.match(result.stdout, /\x1b\[38;2;10;10;10mf\x1b\[0m/)
     assert.ok(result.stdout.endsWith(source))
-    assert.equal(result.stdout.replace(/\x1b\[\d+m/g, ""), source.repeat(2))
+    assert.equal(result.stdout.replace(/\x1b\[[\d;]+m/g, ""), source.repeat(3))
     console.log("Installed CLI passed in", shell)
   }
 } finally {

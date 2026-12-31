@@ -11,7 +11,8 @@ import { safeText } from "../../spec/terminal.mjs"
 const cli = fileURLToPath(new URL("../../dist/js/cli.js", import.meta.url))
 const fixture = "pub fn f() -> i64 { 42 }\n"
 const baseEnv = { ...process.env }
-for (const name of ["NO_COLOR", "FORCE_COLOR", "CLICOLOR", "CLICOLOR_FORCE"]) delete baseEnv[name]
+for (const name of ["NO_COLOR", "FORCE_COLOR", "CLICOLOR", "CLICOLOR_FORCE", "COLORTERM"])
+  delete baseEnv[name]
 
 function run(args, { cwd, input = fixture, env = {}, status = 0 } = {}) {
   const child = spawnSync(process.execPath, [cli, ...args], {
@@ -45,7 +46,15 @@ test("help, version and usage errors", () => {
   assert.match(run(["--help"]), /Usage: blood-highlight/)
   assert.equal(run(["-V"]), manifest.version + "\n")
   assert.equal(run(["--version"]), manifest.version + "\n")
-  for (const args of [["--color"], ["--color=green"], ["a", "b"], ["--\x1b[2J\u2028\r\n"]]) {
+  for (const args of [
+    ["--color"],
+    ["--color=green"],
+    ["--palette"],
+    ["--palette=256"],
+    ["--palette", "truecolor\x1b[2J"],
+    ["a", "b"],
+    ["--\x1b[2J\u2028\r\n"],
+  ]) {
     run(args, { status: 2 })
   }
 })
@@ -67,13 +76,38 @@ test("plain and forced color honor CLI precedence and escape input", () => {
   const input = fixture + "// \x1b[5m\u202e\x07\u009b\0\r"
   assert.equal(run([], { input }), safeText(input))
   const output = run(["--no-color", "--color=always"], { env: { NO_COLOR: "1" }, input })
-  assert.match(output, /\x1b\[35mpub\x1b\[0m/)
-  assert.match(output, /\x1b\[34mf\x1b\[0m/)
+  assert.match(output, /\x1b\[31mpub\x1b\[0m/)
   assert.equal(output.replace(/\x1b\[\d+m/g, ""), safeText(input))
   const env = { FORCE_COLOR: "1" }
   assert.match(run([], { env }), /\x1b\[/)
   assert.equal(run(["--color", "always", "--no-color"], { env }), fixture)
   assert.equal(run([], { env: { FORCE_COLOR: "0", CLICOLOR_FORCE: "" } }), fixture)
+})
+
+test("palette selection does not override color policy", () => {
+  const input = fixture + "// \x1b[38;2;0;0;0m\u202e\r\n"
+  const rgb = run(["--color=always", "--palette=truecolor"], { input })
+  assert.match(rgb, /^\x1b\[38;2;220;31;58mpub\x1b\[0m/)
+  assert.match(rgb, /\x1b\[38;2;209;188;140m42\x1b\[0m/)
+  assert.equal(rgb.replace(/\x1b\[[\d;]+m/g, ""), safeText(input))
+  for (const hint of ["truecolor", "24bit", "TrueColor"]) {
+    assert.equal(run(["--color=always"], { input, env: { COLORTERM: hint } }), rgb)
+  }
+  const env = { COLORTERM: "truecolor", FORCE_COLOR: "1" }
+  const basic = run(["--palette", "ansi16"], { input, env })
+  assert.match(basic, /^\x1b\[31mpub/)
+  assert.doesNotMatch(basic, /\x1b\[(37|97)m/)
+  const light = run(["--palette=light"], { input, env })
+  assert.match(light, /\x1b\[38;2;10;10;10mf\x1b\[0m/)
+  assert.match(light, /\x1b\[38;2;104;95;82mi64\x1b\[0m/)
+  assert.match(light, /\x1b\[38;2;118;90;33m42\x1b\[0m/)
+  assert.equal(light.replace(/\x1b\[[\d;]+m/g, ""), safeText(input))
+  assert.equal(run(["--palette=ansi16", "--palette=auto"], { input, env }), rgb)
+  assert.equal(run(["--color=always"], { input, env: { COLORTERM: "unknown" } }), basic)
+  for (const palette of ["auto", "ansi16", "truecolor", "light"]) {
+    assert.equal(run(["--no-color", "--palette=" + palette], { input, env }), safeText(input))
+  }
+  assert.equal(run(["--palette=truecolor"], { input }), safeText(input))
 })
 
 test("file errors do not emit terminal controls or block on named pipes", (t) => {

@@ -85,6 +85,7 @@ async function check(browser, url) {
   assert.ok(requested.has("web-tree-sitter.wasm") && requested.has("tree-sitter-blood.wasm"))
   if (process.env.BROWSER_SNAPSHOT) await page.screenshot({ path: process.env.BROWSER_SNAPSHOT })
   await checkColors(page, input, output)
+  await comparePalettes(page)
   const attack = '// 🩸 </span><img src=x onerror="throw 1"> &amp;\nfn f() { "<script>" }'
   await input.fill(attack)
   await page.waitForFunction(
@@ -234,6 +235,37 @@ test "initial" {
       "rgb(9, 9, 9)",
     ])
   }
+}
+
+// Check the packaged HTML renderer against the terminal output using a
+// single-character token for each role, including rarely seen lexical forms.
+async function comparePalettes(page) {
+  const differences = await page.evaluate(async () => {
+    const { renderAnsi, renderHtml, scopes } = await import("./js/index.js")
+    const code = document.createElement("code")
+    code.className = "blood"
+    document.body.append(code)
+    const differences = []
+    for (const [mode, palette] of [
+      ["dark", "truecolor"],
+      ["light", "light"],
+    ]) {
+      code.dataset.theme = mode
+      for (const scope of scopes) {
+        const sample = { source: "x", tokens: [{ start: 0, end: 1, scope }], hasErrors: false }
+        code.innerHTML = renderHtml(sample)
+        const actual = getComputedStyle(code.firstElementChild).color
+        const sequence = renderAnsi(sample, { palette })
+        const rgb = /^\x1b\[38;2;(\d+);(\d+);(\d+)mx\x1b\[0m$/.exec(sequence)
+        if (!rgb || actual !== `rgb(${rgb.slice(1).join(", ")})`) {
+          differences.push({ mode, scope, actual, sequence })
+        }
+      }
+    }
+    code.remove()
+    return differences
+  })
+  assert.deepEqual(differences, [])
 }
 
 // Drive the very first worker past its deadline without sleeping for 12 s.

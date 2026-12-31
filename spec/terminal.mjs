@@ -60,7 +60,24 @@ function checkAlphabet() {
 // proof above permits replacing each non-newline scalar by a representative
 // because visible() maps it to nonempty, ESC-free, line-free text.
 // Include control, printable and non-BMP examples as a regression guard.
-const styles = [0, 31, 32, 33, 34, 35, 36, 90, 91, 95]
+// Fixed foreground colors only. The RGB triples are independent of the
+// generated theme, so drift in either the mapping or the encoding is visible.
+export const styles = [
+  0,
+  31,
+  33,
+  90,
+  "38;2;220;31;58",
+  "38;2;227;225;221",
+  "38;2;168;161;149",
+  "38;2;255;255;255",
+  "38;2;209;188;140",
+  "38;2;104;104;104",
+  "38;2;41;39;37",
+  "38;2;104;95;82",
+  "38;2;10;10;10",
+  "38;2;118;90;33",
+]
 const ink = ["a", "\t", "\r", "\x1b", "\x9b", "\u202e", "🐾"]
 const sgr = (style) => "\x1b[" + style + "m"
 
@@ -87,13 +104,14 @@ function checkLineEndings() {
 // Consume one step of model output. The monitor rejects every escape
 // except a palette change from neutral or a reset from a live style.
 function observe(current, afterCr, output) {
-  const start = /^\x1b\[(0|3[1-6]|9[015])m/
+  const start = /^\x1b\[(0|31|33|90|38;2;\d{1,3};\d{1,3};\d{1,3})m/
   let plain = ""
   while (output.length > 0) {
     if (afterCr) assert.ok(output.startsWith("\n"))
     const change = start.exec(output)
     if (change) {
-      const next = Number(change[1])
+      const next = styles.find((value) => String(value) === change[1])
+      assert.notEqual(next, undefined)
       assert.notEqual(current === 0, next === 0)
       current = next
       output = output.slice(change[0].length)
@@ -110,6 +128,16 @@ function observe(current, afterCr, output) {
 }
 
 function checkReachability() {
+  for (const bad of [
+    "37",
+    "97",
+    "48;2;220;31;58",
+    "38;2;256;0;0",
+    "38;2;1;2;3",
+    "38;2;220;31;58;0",
+  ]) {
+    assert.throws(() => observe(0, false, sgr(bad)))
+  }
   // Model state is the active style and whether the first half of an
   // atomic CRLF has been consumed. A token cut is allowed in either state.
   // The previous transition checked that the monitor agrees with both.

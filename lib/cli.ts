@@ -4,7 +4,7 @@ import { open } from "node:fs/promises"
 import process from "node:process"
 import { VERSION } from "./generated.js"
 import { highlight, renderAnsi } from "./index.js"
-import { diagnosticText } from "./terminal.js"
+import { diagnosticText, type Palette } from "./terminal.js"
 import { MAX_SOURCE_LENGTH } from "./types.js"
 
 const help = `Usage: blood-highlight [options] [--] [FILE|-]
@@ -12,10 +12,13 @@ const help = `Usage: blood-highlight [options] [--] [FILE|-]
 Highlight one UTF-8 Blood file or standard input (default).
   --color WHEN    auto, always or never (also --color=WHEN)
   --no-color      Same as --color=never
+  --palette NAME  auto, ansi16, truecolor or light (also --palette=NAME)
   -h, --help      Show this help
   -V, --version   Print the version
 
 Auto uses stdout's terminal and Blood's color environment settings.
+Auto palette uses truecolor for COLORTERM=truecolor or 24bit, otherwise ansi16.
+Use --palette=light for RGB on light backgrounds.
 All modes show terminal controls as escapes, preserving tabs, LF and CRLF.
 Input limit: ${MAX_SOURCE_LENGTH} UTF-16 code units.
 `
@@ -26,6 +29,7 @@ type Color = "auto" | "always" | "never"
 
 function options(args: string[]) {
   let color: Color = "auto"
+  let palette: Palette | "auto" = "auto"
   let file: string | undefined
   let positional = false
   for (let i = 0; i < args.length; i++) {
@@ -41,6 +45,12 @@ function options(args: string[]) {
       return { message: VERSION + "\n" }
     } else if (arg === "--no-color") {
       color = "never"
+    } else if (arg === "--palette" || arg.startsWith("--palette=")) {
+      const value = arg === "--palette" ? args[++i] : arg.slice("--palette=".length)
+      if (value !== "auto" && value !== "ansi16" && value !== "truecolor" && value !== "light") {
+        throw new UsageError("Expected auto, ansi16, truecolor or light for --palette")
+      }
+      palette = value
     } else if (arg === "--color" || arg.startsWith("--color=")) {
       const value = arg === "--color" ? args[++i] : arg.slice("--color=".length)
       if (value !== "auto" && value !== "always" && value !== "never") {
@@ -51,7 +61,11 @@ function options(args: string[]) {
       throw new UsageError("Unknown option " + arg)
     }
   }
-  return { color, file: file ?? "-" }
+  if (palette === "auto") {
+    const hint = process.env.COLORTERM?.toLowerCase()
+    palette = hint === "truecolor" || hint === "24bit" ? "truecolor" : "ansi16"
+  }
+  return { color, palette, file: file ?? "-" }
 }
 
 // Match Blood's std.sys.ColorMode on Unix, including its precedence for conflicting hints.
@@ -113,7 +127,7 @@ try {
     process.stdout.write(args.message)
   } else {
     const result = await highlight(await read(args.file))
-    process.stdout.write(renderAnsi(result, { color: useColor(args.color) }))
+    process.stdout.write(renderAnsi(result, { color: useColor(args.color), palette: args.palette }))
   }
 } catch (error) {
   if (error instanceof UsageError) fail(error.message + ". Try --help", 2)
