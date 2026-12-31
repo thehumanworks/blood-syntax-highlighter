@@ -53,9 +53,10 @@ your settings, merging into any existing Blood section.
 ```
 
 The TextMate grammar assigns the same scope to names in `const` and `let`
-bindings. A language server can mark readonly names and namespaces with
+bindings. A language server can distinguish the two using
 [semantic tokens](https://code.visualstudio.com/api/language-extensions/semantic-highlight-guide),
-which Blood Dark renders in the type color. Semantic overlays can also
+which Blood Dark renders in the type color for readonly names. Namespaces
+keep the same off-white as bindings. Semantic overlays can also
 change interpolation colors if the server identifies their delimiters as
 operators.
 

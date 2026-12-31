@@ -85,9 +85,8 @@ test("semantic selectors cover the Blood server legend and readonly declarations
   assert.equal(theme.semanticHighlighting, true)
   const semantic = theme.semanticTokenColors
   for (const [role, types] of Object.entries({
-    variable: ["parameter", "property", "variable"],
+    variable: ["namespace", "parameter", "property", "variable"],
     type: [
-      "namespace",
       "type",
       "struct",
       "interface",

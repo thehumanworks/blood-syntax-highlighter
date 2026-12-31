@@ -73,8 +73,11 @@ function changed() {
 source.addEventListener("input", changed)
 document.querySelector("#reset").addEventListener("click", () => {
   source.value = source.defaultValue
-  changed()
+  source.setSelectionRange(0, 0)
   source.focus()
+  source.scrollTo(0, 0)
+  preview.parentElement.scrollTo(0, 0)
+  changed()
 })
 copy.addEventListener("click", async () => {
   try {

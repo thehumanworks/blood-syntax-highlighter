@@ -16,7 +16,7 @@
       "settings": { "foreground": "#dc1f3a" }
     },
     {
-      "name": "Bindings and fields",
+      "name": "Namespaces, bindings and fields",
       "scope": ["source.blood variable", "source.blood meta.embedded"],
       "settings": { "foreground": "#e3e1dd" }
     },
@@ -66,10 +66,10 @@
   "semanticTokenColors": {
     "keyword:blood": "#dc1f3a",
     "boolean:blood": "#dc1f3a",
+    "namespace:blood": "#e3e1dd",
     "variable:blood": "#e3e1dd",
     "parameter:blood": "#e3e1dd",
     "property:blood": "#e3e1dd",
-    "namespace:blood": "#a8a195",
     "class:blood": "#a8a195",
     "type:blood": "#a8a195",
     "struct:blood": "#a8a195",

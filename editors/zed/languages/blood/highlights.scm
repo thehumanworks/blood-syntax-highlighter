@@ -45,7 +45,7 @@
 
 ; Declarations and type annotations. Repeated fields on dotted names
 ; require matching the direct children, without a name field constraint.
-(namespace_item [(identifier) (raw_identifier)] @type)
+(namespace_item [(identifier) (raw_identifier)] @variable)
 (const_item [(identifier) (raw_identifier)] @constant)
 (struct_item [(identifier) (raw_identifier)] @type)
 (enum_item [(identifier) (raw_identifier)] @type)
@@ -76,10 +76,10 @@
 (let_member name: [(identifier) (raw_identifier)] @variable)
 (self) @variable.special
 
-; A path begins with a segment. Later segments have a preceding named
-; sibling, which may be a comment. A wildcard also works on long paths.
+; Anchor the first segment once. Match every later segment, even across
+; comments. An adjacent sibling anchor loses names on Neovim 0.11.6.
 (path . (path_segment name: (_) @variable))
-(path (_) . (path_segment name: (_) @property))
+(path . (path_segment) (path_segment name: (_) @property))
 (member_expr "." property: [(identifier) (raw_identifier) (tuple_index)] @property)
 (applied_member_expr "." property: [(identifier) (raw_identifier) (tuple_index)] @property)
 (field name: [(identifier) (raw_identifier)] @property)

@@ -87,10 +87,15 @@
 }
 .blood-constant,
 .blood-constructor,
-.blood-module,
 .blood-type,
 .blood-type-builtin {
   color: var(--blood-type);
+}
+.blood-module,
+.blood-property,
+.blood-variable,
+.blood-variable-parameter {
+  color: var(--blood-variable);
 }
 .blood-number,
 .blood-punctuation-special,
@@ -103,9 +108,4 @@
 .blood-punctuation-bracket,
 .blood-punctuation-delimiter {
   color: var(--blood-punctuation);
-}
-.blood-property,
-.blood-variable,
-.blood-variable-parameter {
-  color: var(--blood-variable);
 }

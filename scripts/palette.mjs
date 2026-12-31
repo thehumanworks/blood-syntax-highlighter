@@ -24,7 +24,7 @@ export const roles = {
   function: "function",
   "function.call": "function",
   keyword: "keyword",
-  module: "type",
+  module: "variable",
   number: "literal",
   operator: "punctuation",
   property: "variable",

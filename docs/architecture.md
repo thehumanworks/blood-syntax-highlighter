@@ -47,7 +47,7 @@ emphasize every occurrence, including ordinary conditions.
 | ------------------------------------------ | --------- | ----------------------------- |
 | Background                                 | `#0a0a0a` | Code block                    |
 | Keywords and booleans                      | `#dc1f3a` | `fn`, `mut`, `match`, `false` |
-| Names and fields                           | `#e3e1dd` | `v`, `locked`                 |
+| Namespaces, names and fields               | `#e3e1dd` | `v`, `locked`                 |
 | Types, constants and variants              | `#a8a195` | `u64`, `Vault`, `Deposit`     |
 | Functions, calls and attributes            | `#ffffff` | `apply`, `to_u64`             |
 | Numbers and strings                        | `#d1bc8c` | `0`, `"initial"`              |

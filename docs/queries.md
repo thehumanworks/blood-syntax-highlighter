@@ -59,16 +59,16 @@ The sync script preserves pattern order and maps five names.
 | `comment.documentation` | `comment.doc`      |
 | `variable.builtin`      | `variable.special` |
 | `function.call`         | `function`         |
-| `module`                | `type`             |
+| `module`                | `variable`         |
 | `character`             | `string`           |
 
 A declaration like `fn A.b.c()` has three direct name children. Only the
 last lacks a later direct dot separator. In an expression path, the
 [first named child](https://tree-sitter.github.io/tree-sitter/using-parsers/queries/2-operators.html#anchors)
-is the base. Every subsequent segment has a named sibling before it, which
-can be another segment or a comment. The wildcard predecessor matters.
-Combining the possible predecessors in one alternation missed the third name
-in `x.y.z` with Tree-sitter 0.26. The tests include this regression.
+is the base. The property rule anchors that first segment and captures each
+later segment, even across comments. Requiring an immediate named predecessor
+lost the third and subsequent segments of `std.sys.Clock.Fixed` on Neovim
+0.11.6. The native plugin test checks these positions after an edit.
 
 Two structural constraints limit the work on deeply nested expressions.
 The member patterns require their own direct dot token before the property.

@@ -89,8 +89,8 @@ turns color on by itself, so pipes and `--no-color` still follow the rules above
 | Role                                     | Truecolor | Light     | ANSI 16            |
 | ---------------------------------------- | --------- | --------- | ------------------ |
 | Keywords and booleans                    | `#dc1f3a` | `#dc1f3a` | Red                |
-| Variables and properties                 | `#e3e1dd` | `#292725` | Default foreground |
-| Types, modules and constants             | `#a8a195` | `#685f52` | Default foreground |
+| Variables, modules and properties        | `#e3e1dd` | `#292725` | Default foreground |
+| Types and constants                      | `#a8a195` | `#685f52` | Default foreground |
 | Functions, calls and attributes          | `#ffffff` | `#0a0a0a` | Default foreground |
 | Strings, characters and numbers          | `#d1bc8c` | `#765a21` | Yellow             |
 | Comments, operators and most punctuation | `#686868` | `#686868` | Bright black       |

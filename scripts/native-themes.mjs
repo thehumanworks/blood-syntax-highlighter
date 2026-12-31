@@ -3,7 +3,7 @@ export const zedNames = new Map([
   ["comment.documentation", "comment.doc"],
   ["variable.builtin", "variable.special"],
   ["function.call", "function"],
-  ["module", "type"],
+  ["module", "variable"],
   ["character", "string"],
 ])
 

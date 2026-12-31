@@ -86,7 +86,7 @@ const zedNames = new Map(
     "comment.documentation": "comment.doc",
     "variable.builtin": "variable.special",
     "function.call": "function",
-    module: "type",
+    module: "variable",
     character: "string",
   }),
 )
@@ -422,6 +422,15 @@ test("native CLI and Wasm return the same ordered captures at UTF-8 byte ranges"
 })
 
 test("comments and line boundaries preserve member and interpolation captures", () => {
+  checkRoles("fn f() { std.sys.Clock.Fixed; a.// note\n b.c }", {
+    std: "variable",
+    sys: "property",
+    Clock: "property",
+    Fixed: "property",
+    a: "variable",
+    b: "property",
+    c: "property",
+  })
   checkRoles("fn f() { x // note\n .foo(); Mod<T>. // comment\n r#type(); x\n.a\n-1 }", {
     foo: "function.call",
     "r#type": "function.call",
@@ -448,6 +457,7 @@ test("both cursor APIs retain every member and delimiter at depth 2048", () => {
   const prefix = "fn f() { "
   const indexes = Array.from({ length: depth }, (_, i) => i)
   const cases = [
+    ["a.".repeat(depth) + "b", "property", indexes.map((i) => [2 * i + 2, 1])],
     ["a.".repeat(depth) + "f()", "property", indexes.map((i) => [2 * i + 2, 1])],
     [
       '"${'.repeat(depth) + "0" + '}"'.repeat(depth),

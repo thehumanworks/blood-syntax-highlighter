@@ -82,6 +82,10 @@ async function check(browser, url) {
   const source = await input.inputValue()
   assert.equal(await output.textContent(), source)
   assert.equal(await page.locator(".blood-function").first().textContent(), "label")
+  assert.equal(
+    await page.locator(".blood-module").evaluate((el) => getComputedStyle(el).color),
+    "rgb(227, 225, 221)",
+  )
   assert.ok(requested.has("web-tree-sitter.wasm") && requested.has("tree-sitter-blood.wasm"))
   if (process.env.BROWSER_SNAPSHOT) await page.screenshot({ path: process.env.BROWSER_SNAPSHOT })
   await checkColors(page, input, output)
@@ -104,6 +108,31 @@ async function check(browser, url) {
   )
   await page.setViewportSize({ width: 365, height: 820 })
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+
+  const pane = page.locator("pre")
+  const clipped = await pane.evaluate(
+    (el) => el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
+  )
+  assert.equal(clipped, false, "Mobile preview must fit the sample")
+  const long = "// " + "x".repeat(150) + "\n" + "fn read() {}\n".repeat(50)
+  await input.fill(long)
+  await page.waitForFunction((text) => document.querySelector("#output").textContent === text, long)
+  for (const panel of [input, pane]) {
+    assert.ok(
+      await panel.evaluate((el) => {
+        el.scrollTo(50, 200)
+        return el.scrollTop
+      }),
+    )
+  }
+  await page.locator("#reset").click()
+  await page.waitForFunction(
+    (text) => document.querySelector("#output").textContent === text,
+    source,
+  )
+  for (const panel of [input, pane]) {
+    assert.deepEqual(await panel.evaluate((el) => [el.scrollTop, el.scrollLeft]), [0, 0])
+  }
 
   // Exercise non-worker ESM loading too, including concurrent startup and DOM parsing.
   const specimens = ["", "α<β\r\n\u0000", "fn f() {}\r// 🍞", "\ufeff/// </code><script>", attack]

@@ -24,7 +24,7 @@ local zed = {
   ["comment.documentation"] = "comment.doc",
   ["variable.builtin"] = "variable.special",
   ["function.call"] = "function",
-  module = "type",
+  module = "variable",
   character = "string",
 }
 
@@ -110,7 +110,8 @@ end
 
 local function check_capture(row, col, name)
   local captures = ts.get_captures_at_pos(0, row, col)
-  equal(captures[#captures].capture, name, "edited capture")
+  local last = captures[#captures]
+  equal(last and last.capture, name, ("edited capture at %d:%d"):format(row + 1, col + 1))
 end
 
 check_capture(0, 4, "comment.documentation")
@@ -120,6 +121,24 @@ assert(parse():has_error(), "incomplete declaration should be recovered")
 api.nvim_buf_set_lines(0, 1, -1, false, { 'fn read() { "📖" }' })
 check_start()
 check_capture(1, 13, "string")
+
+-- Neovim 0.11.6 lost the third and later names with an adjacent sibling
+-- query. A comment between the dot and the name must not hide it either.
+api.nvim_buf_set_lines(0, 1, -1, false, {
+  "fn read() {",
+  "  std.sys.Clock.Fixed",
+  "  a.// between segments",
+  "  b.c",
+  "}",
+})
+check_start()
+check_capture(2, 2, "variable")
+check_capture(2, 6, "property")
+check_capture(2, 10, "property")
+check_capture(2, 16, "property")
+check_capture(3, 2, "variable")
+check_capture(4, 2, "property")
+check_capture(4, 4, "property")
 
 vim.bo.filetype = "text"
 assert(not ts.highlighter.active[api.nvim_get_current_buf()], "highlighter survived filetype change")

@@ -58,8 +58,8 @@
           "keyword": {
             "color": "#dc1f3a"
           },
-          "type": {
-            "color": "#a8a195"
+          "variable": {
+            "color": "#e3e1dd"
           },
           "number": {
             "color": "#d1bc8c"
@@ -91,11 +91,11 @@
           "tag": {
             "color": "#ffffff"
           },
-          "type.builtin": {
+          "type": {
             "color": "#a8a195"
           },
-          "variable": {
-            "color": "#e3e1dd"
+          "type.builtin": {
+            "color": "#a8a195"
           },
           "variable.special": {
             "color": "#dc1f3a"

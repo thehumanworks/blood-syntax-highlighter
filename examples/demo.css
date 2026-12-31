@@ -131,8 +131,15 @@ footer {
   }
   textarea,
   pre {
-    height: 20rem;
     padding: 1rem;
+  }
+  textarea {
+    height: clamp(12rem, 25vh, 20rem);
+  }
+  pre {
+    height: auto;
+    min-height: 12rem;
+    max-height: min(80vh, 42rem);
   }
 }
 @media (max-width: 32rem) {

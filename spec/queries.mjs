@@ -38,18 +38,18 @@ function* declaration(replaced, seenDot, needsName) {
   }
 }
 
-// Start at the left edge of a path. The oracle remembers whether the prefix
-// has zero, one or multiple names. The query checks only its immediate left
-// neighbor. All valid paths begin with a segment.
-function* path(count, previous) {
+// Compare the oracle's count of earlier names with the query's anchors.
+// A base has no previous named sibling. A property has the first segment
+// somewhere to its left, even when its immediate neighbor is a comment.
+function* path(count, first, previous) {
   for (const child of ["path_segment", ...comments]) {
     const name = child === "path_segment"
     if (!count && !name) continue
     if (name) {
       assert.equal(previous === null, count === 0)
-      assert.equal(["path_segment", ...comments].includes(previous), count > 0)
+      assert.equal(first === "path_segment", count > 0)
     }
-    yield [Math.min(2, count + Number(name)), child]
+    yield [Math.min(2, count + Number(name)), first ?? child, child]
   }
 }
 
@@ -93,7 +93,7 @@ for (const [a, b] of spans) {
 }
 
 assert.equal(closure([false, false, false], declaration), 4)
-assert.equal(closure([0, null], path), 7)
+assert.equal(closure([0, null, null], path), 7)
 assert.equal(cases, 1287)
 console.log(
   `Query checks passed for 11 sibling states, 27 priority triples and ${cases} interval cases`,

@@ -29,17 +29,16 @@ export function cursorTheme(colors) {
     ["keyword", "boolean"],
   )
   role(
-    "Bindings and fields",
+    "Namespaces, bindings and fields",
     "variable",
     ["variable", "meta.embedded"],
-    ["variable", "parameter", "property"],
+    ["namespace", "variable", "parameter", "property"],
   )
   role(
     "Types, constants and variants",
     "type",
     ["entity.name.type", "support.type", "variable.other.enummember"],
     [
-      "namespace",
       "class",
       "type",
       "struct",
