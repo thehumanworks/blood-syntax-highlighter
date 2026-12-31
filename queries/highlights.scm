@@ -32,7 +32,8 @@
 ["," ";" ":" "::" "."] @punctuation.delimiter
 (type_parameters ["<" ">"] @punctuation.bracket)
 (type_arguments ["<" ">"] @punctuation.bracket)
-(interpolation_expression ["${" "}"] @punctuation.special)
+(interpolation_expression . "${" @punctuation.special)
+(interpolation_expression "}" @punctuation.special .)
 (numbered_hole "?" @punctuation.special)
 (dollar_hole "$" @punctuation.special)
 (dollar_hole name: (identifier) @string.special.symbol)
@@ -79,8 +80,8 @@
 ; sibling, which may be a comment. A wildcard also works on long paths.
 (path . (path_segment name: (_) @variable))
 (path (_) . (path_segment name: (_) @property))
-(member_expr property: [(identifier) (raw_identifier) (tuple_index)] @property)
-(applied_member_expr property: [(identifier) (raw_identifier) (tuple_index)] @property)
+(member_expr "." property: [(identifier) (raw_identifier) (tuple_index)] @property)
+(applied_member_expr "." property: [(identifier) (raw_identifier) (tuple_index)] @property)
 (field name: [(identifier) (raw_identifier)] @property)
 (field_initializer name: [(identifier) (raw_identifier)] @property)
 (argument label: [(identifier) (raw_identifier)] @property)

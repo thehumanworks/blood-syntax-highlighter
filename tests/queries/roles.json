@@ -1,0 +1,114 @@
+{
+  "lines": [
+    [
+      ["keyword", "namespace"],
+      [null, " "],
+      ["module", "demo"]
+    ],
+    [["comment.documentation", "/// A counter"]],
+    [
+      ["attribute", "@"],
+      ["attribute", "derive"],
+      ["punctuation.bracket", "("],
+      ["variable", "Eq"],
+      ["punctuation.bracket", ")"]
+    ],
+    [
+      ["keyword", "struct"],
+      [null, " "],
+      ["type", "Count"],
+      [null, " "],
+      ["punctuation.bracket", "{"],
+      [null, " "],
+      ["property", "n"],
+      ["punctuation.delimiter", ":"],
+      [null, " "],
+      ["type.builtin", "i32"],
+      [null, " "],
+      ["punctuation.bracket", "}"]
+    ],
+    [
+      ["keyword", "const"],
+      [null, " "],
+      ["constant", "MAX"],
+      ["punctuation.delimiter", ":"],
+      [null, " "],
+      ["type.builtin", "i32"],
+      [null, " "],
+      ["operator", "="],
+      [null, " "],
+      ["number", "42"]
+    ],
+    [
+      ["keyword", "fn"],
+      [null, " "],
+      ["variable", "Count"],
+      ["punctuation.delimiter", "."],
+      ["function", "next"],
+      ["punctuation.bracket", "("],
+      ["variable.parameter", "x"],
+      ["punctuation.delimiter", ":"],
+      [null, " "],
+      ["type", "Count"],
+      ["punctuation.bracket", ")"],
+      [null, " "],
+      ["punctuation.bracket", "{"]
+    ],
+    [
+      [null, "  "],
+      ["comment", "// body"]
+    ],
+    [
+      [null, "  "],
+      ["variable.builtin", "self"],
+      ["punctuation.delimiter", "."],
+      ["function.call", "r#type"],
+      ["punctuation.bracket", "("],
+      ["boolean", "true"],
+      ["punctuation.delimiter", ","],
+      [null, " "],
+      ["character", "'a'"],
+      ["punctuation.bracket", ")"]
+    ],
+    [
+      [null, "  "],
+      ["tag", "fmt"],
+      ["string", "\""],
+      ["string", "hi "],
+      ["string.special", "$x"],
+      ["string.escape", "\\n"],
+      ["string", "\""]
+    ],
+    [
+      [null, "  "],
+      ["keyword", "quote"],
+      [null, " "],
+      ["punctuation.bracket", "{"],
+      [null, " "],
+      ["punctuation.special", "$"],
+      ["string.special.symbol", "x"],
+      [null, " "],
+      ["punctuation.bracket", "}"]
+    ],
+    [
+      [null, "  "],
+      ["constructor", "Count"],
+      [null, " "],
+      ["punctuation.bracket", "{"],
+      [null, " "],
+      ["property", "n"],
+      ["punctuation.delimiter", ":"],
+      [null, " "],
+      ["variable", "x"],
+      ["punctuation.delimiter", "."],
+      ["property", "n"],
+      [null, " "],
+      ["operator", "+"],
+      [null, " "],
+      ["number", "1"],
+      [null, " "],
+      ["punctuation.bracket", "}"]
+    ],
+    [["punctuation.bracket", "}"]]
+  ]
+}

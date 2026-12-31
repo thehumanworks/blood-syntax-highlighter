@@ -1,0 +1,25 @@
+#!/usr/bin/env blood
+namespace demo.forms
+
+@meta.add(key: 1)
+pub enum Reply<T> { Accepted, Rejected { reason: T } }
+trait Measure { fn size(x: Self) -> u32 }
+type Transform = |value: i32| -> i32
+service Clock { fn now() -> u64 }
+layer Watch: Clock { let tick = 0 }
+bundle Needs = { Clock }
+
+fn A.r#map<T>(x: T) -> T from x { x }
+fn read(x: buf<u8>) -> str from { x } needs { Clock } fails io.Error {
+  let twice = |arg: i32| arg + arg
+  loop(state = 0) { break state }
+  scope(max_concurrency = 4) { fork { run(label: true) } }
+  let job = task<i32>()
+  let value = Mod<T>.field
+  let row = xs.map { item => item }
+  let hole = ?3:i32
+  let letter = 'a'
+  let code = quote { $hole + $(nested()) }
+  let text = fmt"hi $name ${job.run()}\n"
+  .Accepted
+}
