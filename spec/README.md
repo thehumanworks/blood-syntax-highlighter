@@ -8,7 +8,7 @@ C parser counts bytes. Neither interpretation counts glyphs or display columns.
 
 1. Accept a well-formed Unicode string of at most 1,048,576 UTF-16 units. The
    command line decodes strict UTF-8 and preserves the initial BOM. Every tracked
-   Blood 0.0.28 source file fits within this input limit. Invalid encoding,
+   Blood 0.0.30 source file fits within this input limit. Invalid encoding,
    resource exhaustion and cancellation fail explicitly. Syntax errors are
    ordinary input. Keep recovery captures and expose the tree's error flag.
 2. Each highlight query capture has a name from a finite allowlist, a start

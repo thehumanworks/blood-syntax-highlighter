@@ -1,10 +1,11 @@
-# Verification for Blood 0.0.28
+# Verification for Blood 0.0.30
 
 The historical 0.1.0 and 0.1.1 measurements below use the [pinned upstream checkout](https://github.com/anomalyco/blood/tree/c3b7430d145ebedb7248e0b92a86780d14c8c211)
 and the [parser revision](https://github.com/thehumanworks/blood-syntax-highlighter/commit/2f43b34b7905b0266e0ec9bcb8b382b0823e2658).
 See [Contributing](../CONTRIBUTING.md) for reproduction commands. The
-[workflow](../.github/workflows/verify.yml) runs the local fixtures and a
-68-file upstream sample on Linux, with a manual full-corpus option. Both
+[workflow](../.github/workflows/verify.yml) now runs the local fixtures,
+the pinned 0.0.30 compiler witness and the full 7,022-file 0.0.30 upstream
+corpus on Linux. The full 0.0.28 legacy corpus is available on dispatch. Both
 the Linux and macOS jobs assemble and install the packages. The
 [initial CI run](https://github.com/thehumanworks/blood-syntax-highlighter/actions/runs/52987544270)
 passed on both runners.
@@ -13,9 +14,9 @@ passed on both runners.
 
 The [regenerated grammar and scanner](https://github.com/thehumanworks/blood-syntax-highlighter/commit/35d2e8da49ca6d6c019ce01da795eed5c35a1248)
 and [Zed pin](https://github.com/thehumanworks/blood-syntax-highlighter/commit/5b0e6042ed9e3a932335c6d9808bc42101fba819)
-were checked locally on macOS 27.4 arm64 with Node 24.24.0. Blood 0.0.28
-remains the required baseline. Blood 0.0.30 is a separately pinned optional
-source corpus, not a change to the supported compiler baseline.
+were checked locally on macOS 27.4 arm64 with Node 24.24.0. Blood 0.0.30
+is the required baseline. The 0.0.28 corpus and compiler remain available
+for explicit legacy checks. The highlighter itself does not run a compiler.
 
 ### Source and lexical agreement
 
@@ -23,10 +24,10 @@ Both complete, exact upstream source checkouts passed the source-partition,
 parser-recovery, TextMate-closure and category-at-token-start comparisons.
 Scripts, revision pins and reproduction commands are in [Contributing](../CONTRIBUTING.md).
 
-| Blood             | Files | UTF-8 bytes | Tree-sitter spans | TextMate spans | Compared category starts | Time  |
-| ----------------- | ----- | ----------- | ----------------- | -------------- | ------------------------ | ----- |
-| 0.0.28 (required) | 6,800 | 236,914,383 | 71,541,241        | 70,924,614     | 9,336,969                | 256 s |
-| 0.0.30 (optional) | 7,022 | 244,633,342 | 73,695,067        | 73,062,249     | 9,607,577                | 266 s |
+| Blood            | Files | UTF-8 bytes | Tree-sitter spans | TextMate spans | Compared category starts | Time  |
+| ---------------- | ----- | ----------- | ----------------- | -------------- | ------------------------ | ----- |
+| 0.0.28 (legacy)  | 6,800 | 236,914,383 | 71,541,241        | 70,924,614     | 9,336,969                | 256 s |
+| 0.0.30 (primary) | 7,022 | 244,633,342 | 73,695,067        | 73,062,249     | 9,607,577                | 266 s |
 
 Each run reported zero unexpected parse errors, unstyled non-whitespace gaps,
 open TextMate frames and checked category disagreements. The category census
@@ -35,7 +36,7 @@ semantic roles. The exact source partition and closed lexical stack are checked
 independently. These are source and highlighting checks, not type checking or
 proof that arbitrary programs compile.
 
-The two-span drop in the optional 0.0.30 TextMate corpus is a correction to
+The two-span drop in the 0.0.30 TextMate corpus is a correction to
 `fn r#type.sum(p: i32) -> i32 { p }` in the upstream
 `editors/tree-sitter/test/highlight/functions.blood` fixture. The old tokenizer
 classified `r` as a function, `#` as unstyled and `type` as a keyword. The

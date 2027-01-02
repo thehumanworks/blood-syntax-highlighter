@@ -8,13 +8,10 @@ import { createHighlighter } from "../dist/js/index.js"
 import { validate } from "../dist/js/types.js"
 import { category, loadGrammar, tokenize } from "../tests/cursor/textmate.mjs"
 
-// The minimum and primary compatibility baseline remains 0.0.28. The newer
-// release is opt-in: both exact revision and tracked corpus size are pinned.
-const baselines = {
-  "0.0.28": { revision: "c3b7430d145ebedb7248e0b92a86780d14c8c211", files: 6800 },
-  "0.0.30": { revision: "c28f09053cb2fdabfd3bd6ee6aa8222ad3614309", files: 7022 },
-}
-let version = "0.0.28"
+import pins from "./blood-baselines.json" with { type: "json" }
+
+const baselines = pins.releases
+let version = pins.primary
 let sample = false
 let cwd
 for (const arg of process.argv.slice(2)) {

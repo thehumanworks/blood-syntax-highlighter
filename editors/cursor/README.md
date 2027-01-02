@@ -24,7 +24,7 @@ types, gold literals and italic grey comments. To toggle comments, use the edito
 **Toggle Line Comment** command. Brackets and quotes pair automatically
 when the corresponding editor settings are enabled.
 
-This extension provides a TextMate grammar and optional theme for Blood 0.0.28. It runs without
+This extension provides a TextMate grammar and optional theme for Blood 0.0.30. It runs without
 a compiler, a language server or an extension process. Contextual keywords
 and declaration roles are approximations. To inspect a token, use
 **Developer: Inspect Editor Tokens and Scopes** and look for `source.blood`.

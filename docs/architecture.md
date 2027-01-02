@@ -3,7 +3,8 @@
 ## One parser for four targets
 
 Blood's [authoring grammar](https://github.com/anomalyco/blood/tree/c3b7430d145ebedb7248e0b92a86780d14c8c211/editors/tree-sitter)
-and scanner match the 0.0.28 compiler sources. At evaluation time the public
+and scanner were originally adapted at 0.0.28 and are unchanged upstream in
+0.0.30, now the primary language baseline. At evaluation time the public
 `anomalyco/tree-sitter-blood` mirror at
 `53868306130cb4039580b2d12bf9d57684f93ab8` had an older external token set.
 The generated C parser belongs alongside the scanner and its generation inputs.

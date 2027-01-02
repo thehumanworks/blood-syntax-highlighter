@@ -1,4 +1,4 @@
-// Optional real compiler witness. Use a caller-supplied versioned Blood
+// Real compiler witness. Use a caller-supplied versioned Blood
 // executable; never install a compiler or modify the caller's checkout/store.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
@@ -6,14 +6,16 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 
+import pins from "./blood-baselines.json" with { type: "json" }
+
 const args = process.argv.slice(2)
 const version =
   args.find((arg) => arg.startsWith("--blood-version="))?.slice("--blood-version=".length) ??
-  "0.0.28"
+  pins.primary
 const binaryArg = args.find((arg) => !arg.startsWith("--"))
 assert.ok(
-  binaryArg && ["0.0.28", "0.0.30"].includes(version),
-  "Supply a compiler path and optional --blood-version=0.0.30",
+  binaryArg && Object.hasOwn(pins.releases, version),
+  `Supply a compiler path; --blood-version defaults to ${pins.primary}`,
 )
 const binary = resolve(binaryArg)
 const versionCheck = spawnSync(binary, ["--version"], { encoding: "utf8", timeout: 30_000 })
