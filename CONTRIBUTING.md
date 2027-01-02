@@ -2,7 +2,7 @@
 
 Changes should explain which Blood syntax or host behavior they affect and
 include a failing example before the fix. Keep examples small enough to inspect.
-Compare disputed syntax against the [compiler](https://github.com/anomalyco/blood/tree/c3b7430d145ebedb7248e0b92a86780d14c8c211/compiler/syntax)
+Compare disputed syntax against the [compiler](https://github.com/anomalyco/blood/tree/c28f09053cb2fdabfd3bd6ee6aa8222ad3614309/compiler/syntax)
 and record the version and accepted inputs.
 
 ## Set up a checkout

@@ -92,7 +92,7 @@ or your application's own control-safe display.
 or `--color=never` to disable it. A space can replace the equals sign.
 `--no-color` means `--color=never`. The last color flag wins.
 
-Auto follows [Blood's Unix color policy](https://github.com/anomalyco/blood/blob/c3b7430d145ebedb7248e0b92a86780d14c8c211/std/sys/color.blood).
+Auto follows [Blood's Unix color policy](https://github.com/anomalyco/blood/blob/c28f09053cb2fdabfd3bd6ee6aa8222ad3614309/std/sys/color.blood).
 Apply the first matching rule.
 
 | Condition                                                                                 | Color |

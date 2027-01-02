@@ -5,7 +5,7 @@ Start with the compiler's [syntax implementation](https://github.com/anomalyco/b
 when deciding how to interpret a construct. The language's own grammar in
 `editors/tree-sitter` is the upstream source for this adaptation; the directory is identical at the
 0.0.28 and 0.0.30 tags. The 0.0.30 parser also records whether attribute
-parentheses were written. This doesn't change their highlight scopes. Its notice is
+parentheses were written. This doesn't change their highlight scopes. See the upstream licence
 in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 
 ## Files and build

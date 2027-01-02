@@ -96,8 +96,8 @@ third-party hosts. Runtime tests cover those interfaces separately.
 
 ## Acceptance before release
 
-- Parse all 6,800 tracked `*.blood` files at
-  `anomalyco/blood@c3b7430d145ebedb7248e0b92a86780d14c8c211` without
+- Parse all 7,022 tracked `.blood` and `.🩸` files at
+  `anomalyco/blood@c28f09053cb2fdabfd3bd6ee6aa8222ad3614309` without
   unexpected error nodes. Run the upstream grammar tests and independent
   regressions for Unicode, line endings, data manifests and recovery.
 - Exercise all advertised scopes on golden fixtures. Ensure every represented
