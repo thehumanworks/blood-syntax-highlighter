@@ -74,6 +74,13 @@ the [public lexical roles](queries.md), or `null` for an unstyled gap.
 semantic token. JSON output succeeds on incomplete syntax and fails with
 no result on encoding, size, density, query or timeout errors.
 
+The JSON encoding can be larger than its input, especially with many small
+tokens. Stream it to a file or allow a bounded output buffer of at least
+71 MiB for the current 1,048,576-unit input limit and scope vocabulary.
+This conservative upper bound includes six UTF-8 bytes per source unit,
+at most one nonempty token per unit and the JSON framing. Parser work
+limits can reject a document well before this bound.
+
 JSON escapes terminal control and bidirectional characters without altering
 the values after decoding. **Do not print the decoded source directly to a
 terminal** when it came from an untrusted file. Use the default ANSI renderer

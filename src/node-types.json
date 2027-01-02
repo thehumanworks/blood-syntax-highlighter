@@ -9504,6 +9504,10 @@
       "required": true,
       "types": [
         {
+          "type": "invalid_number",
+          "named": true
+        },
+        {
           "type": "number",
           "named": true
         }
@@ -9914,6 +9918,10 @@
         },
         {
           "type": "implicit_variant",
+          "named": true
+        },
+        {
+          "type": "invalid_number",
           "named": true
         },
         {
@@ -11031,6 +11039,10 @@
         "multiple": false,
         "required": false,
         "types": [
+          {
+            "type": "invalid_number",
+            "named": true
+          },
           {
             "type": "number",
             "named": true
@@ -12622,6 +12634,10 @@
           "named": true
         },
         {
+          "type": "invalid_number",
+          "named": true
+        },
+        {
           "type": "number",
           "named": true
         },
@@ -14055,6 +14071,10 @@
   },
   {
     "type": "interpolation_name",
+    "named": true
+  },
+  {
+    "type": "invalid_number",
     "named": true
   },
   {

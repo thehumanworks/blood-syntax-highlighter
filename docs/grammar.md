@@ -55,6 +55,16 @@ involved a block followed by `catch`.
 | `fn(mut X, move Y) -> Z`            | The ownership markers are anonymous tokens, leaving the two input types in the tree.                                                                                                                           |
 | `a + b()? catch { e => 1 } ?? c`    | The `catch_expr` covers the sum. Its result is the left operand of coalescing. The retired `as` cast has no dedicated node.                                                                                    |
 
+Malformed numeric words are not split into apparently valid adjacent
+expressions. For example, `0b102`, `0x1foo`, `1f16`, `1e-` and `1.2u64`
+are one unstyled `invalid_number` inside a Tree-sitter error, and TextMate
+uses its invalid lexical scope. Neither engine styles their numeric prefixes
+as valid numbers. The compiler still owns integer magnitude, type inference
+and diagnostic wording. Blood 0.0.30 improves diagnostic wording for invalid
+radix suffixes and raw identifiers starting with digits; the accepted word
+shapes tested here are unchanged. The [finite shape model](../spec/numeric.mjs)
+replays 10,910 generated numeric words through both engines.
+
 Two other changes protect the token boundaries used by editors.
 The float `1.5__f32` is a single number. An integer suffix must touch the
 final digit, as in `1__2u64`. In `fn f(x: u64) -> u64 ensures |y| y == x { x }`,

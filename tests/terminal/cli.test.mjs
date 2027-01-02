@@ -5,7 +5,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
-import { highlight } from "../../dist/js/index.js"
+import { highlight, scopes } from "../../dist/js/index.js"
 import { MAX_SOURCE_LENGTH, validate } from "../../dist/js/types.js"
 import { safeText } from "../../spec/terminal.mjs"
 
@@ -15,13 +15,16 @@ const baseEnv = { ...process.env }
 for (const name of ["NO_COLOR", "FORCE_COLOR", "CLICOLOR", "CLICOLOR_FORCE", "COLORTERM"])
   delete baseEnv[name]
 
-function run(args, { cwd, input = fixture, env = {}, status = 0 } = {}) {
+function run(
+  args,
+  { cwd, input = fixture, env = {}, status = 0, maxBuffer = MAX_SOURCE_LENGTH * 4 } = {},
+) {
   const child = spawnSync(process.execPath, [cli, ...args], {
     cwd,
     input,
     env: { ...baseEnv, ...env },
     timeout: 15000,
-    maxBuffer: MAX_SOURCE_LENGTH * 4,
+    maxBuffer,
     encoding: "utf8",
   })
   assert.ifError(child.error)
@@ -137,6 +140,29 @@ test("JSON mode emits the API result, never terminal controls or extra output", 
   assert.deepEqual(JSON.parse(run(["--format=json"], { input: "" })), await highlight(""))
   assert.equal(run(["--format=json", "--format=ansi"]), fixture)
   assert.match(run(["--format=json"], { input: Buffer.of(0xff), status: 1 }), /UTF-8/)
+})
+
+test("large fragmented JSON documents stay within the documented encoding bound", () => {
+  const longest = [...scopes].sort((a, b) => b.length - a.length)[0]
+  const tokenBytes =
+    Buffer.byteLength(
+      JSON.stringify({ start: MAX_SOURCE_LENGTH, end: MAX_SOURCE_LENGTH, scope: longest }),
+    ) + 1
+  // One nonempty token per UTF-16 unit at most, up to six UTF-8 bytes per
+  // source unit (JSON escapes), and the fixed object keys, brackets and LF.
+  const maximum = (tokenBytes + 6) * MAX_SOURCE_LENGTH + 64
+  assert.ok(maximum < 71 * 1024 * 1024)
+
+  const input = "fn f() { [" + "0,".repeat(120_000) + "] }\n// " + "界".repeat(700_000)
+  assert.ok(Buffer.byteLength(input) > 2 * 1024 * 1024)
+  assert.ok(input.length < MAX_SOURCE_LENGTH)
+  const output = run(["--format=json"], { input, maxBuffer: maximum })
+  assert.ok(Buffer.byteLength(output) < maximum)
+  const result = JSON.parse(output)
+  assert.equal(result.source, input)
+  assert.equal(result.hasErrors, false)
+  assert.ok(result.tokens.length >= 240_000)
+  validate(result)
 })
 
 test("file errors do not emit terminal controls or block on named pipes", (t) => {

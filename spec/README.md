@@ -126,6 +126,12 @@ independent checks.
 | `queries.mjs`             | Finite closure over sibling roles and order compression of priorities and interval positions.                                 |
 | `cursor.mjs`              | Bounded delimiter states. Cursor tests replay concrete witnesses through TextMate and Oniguruma.                              |
 
+The [numeric-word model](numeric.mjs) independently enumerates 10,910
+short radix and decimal shapes, including separator, exponent and suffix
+boundaries. The cross-engine tests replay all of them through Wasm and
+Oniguruma and assert that invalid words never emit numeric captures.
+The model deliberately excludes magnitude and type validity.
+
 The sanitizer mode is separate. Run `CC=clang node spec/lexical.mjs --sanitize`
 to test the scanner on generated input with AddressSanitizer and
 UndefinedBehaviorSanitizer.

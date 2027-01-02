@@ -299,7 +299,7 @@ static void stress_scanner(void) {
   for (int i = 0; i < EXTERNAL_TOKEN_COUNT; ++i) {
     bool sentinel = i == NO_POSTFIX_OPEN || i == NO_POSTFIX_BRACE ||
                     i == NO_DETACHED_DOT || i == NO_MEMBER_DOT ||
-                    i == INVALID_STRING || i == ERROR_SENTINEL;
+                    i == INVALID_LITERAL || i == ERROR_SENTINEL;
     REQUIRE((hits[i] == 0) == sentinel);
   }
   printf("Checked %zu scanner calls across %zu modes\n",

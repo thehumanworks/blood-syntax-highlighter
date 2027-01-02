@@ -50,6 +50,7 @@
     "test:native": "node tests/native/smoke.mjs",
     "test:cursor": "node scripts/cursor.mjs smoke",
     "test:corpus": "node scripts/corpus.mjs",
+    "test:compiler": "node scripts/check-compiler-numeric.mjs",
     "benchmark": "node scripts/benchmark.mjs",
     "package": "npm run build && npm run build:editors && node scripts/package.mjs",
     "smoke": "node tests/package.mjs && node tests/terminal/smoke.mjs && npm run test:native && npm run test:cursor",

@@ -72,7 +72,9 @@ one target, follow its linked guide. No registry publication is required.
 ## Use the command in a script
 
 `blood-highlight --format=json` emits exact source, UTF-16 token ranges, and
-a syntax-recovery flag as one JSON object. See the
+a syntax-recovery flag as one JSON object. The repository includes a
+[Blood highlighting agent skill](.agents/skills/blood-highlighting/SKILL.md)
+with safe machine-range examples. See the
 [terminal guide](docs/terminal.md#get-source-ranges-in-a-script).
 
 ## Use the library
