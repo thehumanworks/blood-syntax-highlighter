@@ -38,7 +38,11 @@ C parser counts bytes. Neither interpretation counts glyphs or display columns.
    Only renderer-generated color sequences may introduce ESC. Removing them
    leaves the same text as uncolored rendering. Keep CRLF pairs contiguous.
    Treat file names and diagnostics as untrusted input too.
-7. Build the browser and CLI from the same JavaScript modules and Wasm bytes.
+7. The CLI JSON format emits one `Highlight` object followed by an LF.
+   Parsing it reconstructs the exact source and token partition. No source
+   control characters, bidirectional controls or Unicode line separators
+   appear unescaped in the JSON encoding.
+8. Build the browser and CLI from the same JavaScript modules and Wasm bytes.
    Concurrent cold callers share initialization. Repeated parses cannot inherit
    an interrupted tree. A query interrupted by a cooperative budget must never
    return a successful partial result. Limit source size, parser work and tree

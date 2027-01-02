@@ -43,6 +43,16 @@ export function diagnosticText(value: string): string {
   return value.replace(hazards, quote)
 }
 
+/** JSON stays machine-readable even when sent to a terminal. JSON.stringify
+ * escapes C0 controls; also escape the remaining terminal hazards without
+ * changing the decoded source or its UTF-16 offsets. */
+export function jsonText(result: Highlight): string {
+  validate(result)
+  return JSON.stringify(result).replace(hazards, (c) => {
+    return "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0")
+  })
+}
+
 function paint(text: string, style: string): string {
   if (!text) return ""
   const safe = text.replace(hazards, (c) => (c === "\t" ? c : quote(c)))

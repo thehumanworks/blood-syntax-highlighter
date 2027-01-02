@@ -69,6 +69,12 @@ one target, follow its linked guide. No registry publication is required.
 | [Zed](docs/native.md)                    | `blood-zed.tar.gz`                                 | Extract, run `node zed/prepare.mjs`, then use **zed: install dev extension**.         |
 | [Cursor and VS Code](docs/cursor.md)     | `blood-syntax-highlighter-0.1.1.vsix`              | Run **Extensions: Install from VSIX…** and select the archive.                        |
 
+## Use the command in a script
+
+`blood-highlight --format=json` emits exact source, UTF-16 token ranges, and
+a syntax-recovery flag as one JSON object. See the
+[terminal guide](docs/terminal.md#get-source-ranges-in-a-script).
+
 ## Use the library
 
 Install the local tarball in an application.

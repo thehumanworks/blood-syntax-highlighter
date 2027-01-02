@@ -63,6 +63,27 @@ try {
     assert.match(result.stdout, /\x1b\[38;2;10;10;10mf\x1b\[0m/)
     assert.ok(result.stdout.endsWith(source))
     assert.equal(result.stdout.replace(/\x1b\[[\d;]+m/g, ""), source.repeat(3))
+    const machine = spawnSync(
+      shell,
+      [...args, "-c", 'blood-highlight --format=json -- "$1"', shell, file],
+      {
+        cwd,
+        env: { ...env, FORCE_COLOR: "1" },
+        encoding: "utf8",
+        timeout: 30000,
+      },
+    )
+    assert.ifError(machine.error)
+    assert.equal(machine.status, 0, machine.stderr)
+    assert.equal(machine.stderr, "")
+    const json = JSON.parse(machine.stdout)
+    assert.equal(json.source, source)
+    assert.equal(json.hasErrors, false)
+    assert.deepEqual(json.tokens[0], { start: 0, end: 3, scope: "keyword" })
+    assert.equal(
+      json.tokens.map(({ start, end }) => json.source.slice(start, end)).join(""),
+      source,
+    )
     console.log("Installed CLI passed in", shell)
   }
 } finally {

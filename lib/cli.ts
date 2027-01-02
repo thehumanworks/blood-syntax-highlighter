@@ -4,12 +4,13 @@ import { open } from "node:fs/promises"
 import process from "node:process"
 import { VERSION } from "./generated.js"
 import { highlight, renderAnsi } from "./index.js"
-import { diagnosticText, type Palette } from "./terminal.js"
+import { diagnosticText, jsonText, type Palette } from "./terminal.js"
 import { MAX_SOURCE_LENGTH } from "./types.js"
 
 const help = `Usage: blood-highlight [options] [--] [FILE|-]
 
 Highlight one UTF-8 Blood file or standard input (default).
+  --format NAME   ansi (default) or json (also --format=NAME)
   --color WHEN    auto, always or never (also --color=WHEN)
   --no-color      Same as --color=never
   --palette NAME  auto, ansi16, truecolor or light (also --palette=NAME)
@@ -19,7 +20,9 @@ Highlight one UTF-8 Blood file or standard input (default).
 Auto uses stdout's terminal and Blood's color environment settings.
 Auto palette uses truecolor for COLORTERM=truecolor or 24bit, otherwise ansi16.
 Use --palette=light for RGB on light backgrounds.
-All modes show terminal controls as escapes, preserving tabs, LF and CRLF.
+ANSI output quotes terminal controls, preserving tabs, LF and CRLF.
+JSON emits one Highlight object with exact source, UTF-16 tokens and hasErrors.
+Color and palette settings apply only to ANSI output.
 Input limit: ${MAX_SOURCE_LENGTH} UTF-16 code units.
 `
 
@@ -28,6 +31,7 @@ class UsageError extends Error {}
 type Color = "auto" | "always" | "never"
 
 function options(args: string[]) {
+  let format: "ansi" | "json" = "ansi"
   let color: Color = "auto"
   let palette: Palette | "auto" = "auto"
   let file: string | undefined
@@ -43,6 +47,12 @@ function options(args: string[]) {
       return { message: help }
     } else if (arg === "--version" || arg === "-V") {
       return { message: VERSION + "\n" }
+    } else if (arg === "--format" || arg.startsWith("--format=")) {
+      const value = arg === "--format" ? args[++i] : arg.slice("--format=".length)
+      if (value !== "ansi" && value !== "json") {
+        throw new UsageError("Expected ansi or json for --format")
+      }
+      format = value
     } else if (arg === "--no-color") {
       color = "never"
     } else if (arg === "--palette" || arg.startsWith("--palette=")) {
@@ -65,7 +75,7 @@ function options(args: string[]) {
     const hint = process.env.COLORTERM?.toLowerCase()
     palette = hint === "truecolor" || hint === "24bit" ? "truecolor" : "ansi16"
   }
-  return { color, palette, file: file ?? "-" }
+  return { format, color, palette, file: file ?? "-" }
 }
 
 // Match Blood's std.sys.ColorMode on Unix, including its precedence for conflicting hints.
@@ -127,7 +137,11 @@ try {
     process.stdout.write(args.message)
   } else {
     const result = await highlight(await read(args.file))
-    process.stdout.write(renderAnsi(result, { color: useColor(args.color), palette: args.palette }))
+    const output =
+      args.format === "json"
+        ? jsonText(result) + "\n"
+        : renderAnsi(result, { color: useColor(args.color), palette: args.palette })
+    process.stdout.write(output)
   }
 } catch (error) {
   if (error instanceof UsageError) fail(error.message + ". Try --help", 2)
