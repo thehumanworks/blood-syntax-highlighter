@@ -1,9 +1,11 @@
 # Blood grammar
 
-The grammar targets [Blood 0.0.28](https://github.com/anomalyco/blood/tree/c3b7430d145ebedb7248e0b92a86780d14c8c211).
-Start with the compiler's [syntax implementation](https://github.com/anomalyco/blood/tree/c3b7430d145ebedb7248e0b92a86780d14c8c211/compiler/syntax)
+The grammar targets [Blood 0.0.30](https://github.com/anomalyco/blood/tree/c28f09053cb2fdabfd3bd6ee6aa8222ad3614309).
+Start with the compiler's [syntax implementation](https://github.com/anomalyco/blood/tree/c28f09053cb2fdabfd3bd6ee6aa8222ad3614309/compiler/syntax)
 when deciding how to interpret a construct. The language's own grammar in
-`editors/tree-sitter` is the upstream source for this adaptation. Its notice is
+`editors/tree-sitter` is the upstream source for this adaptation; the directory is identical at the
+0.0.28 and 0.0.30 tags. The 0.0.30 parser also records whether attribute
+parentheses were written. This doesn't change their highlight scopes. See the upstream licence
 in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 
 ## Files and build

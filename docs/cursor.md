@@ -128,7 +128,7 @@ Keep the [MIT notice](../THIRD_PARTY_NOTICES.md) with the grammar.
 
 ## Scope and limits
 
-The grammar targets [Blood 0.0.28](https://github.com/anomalyco/blood/tree/c3b7430d145ebedb7248e0b92a86780d14c8c211/compiler/syntax/parse).
+The grammar targets [Blood 0.0.30](https://github.com/anomalyco/blood/tree/c28f09053cb2fdabfd3bd6ee6aa8222ad3614309/compiler/syntax/parse).
 It preserves lexical state between lines. Delimiter rules protect comments,
 plain and tagged strings, bytes, C strings, character literals, raw strings
 and line-aligned triple quotes. Nested `${…}` expressions re-enter code mode.

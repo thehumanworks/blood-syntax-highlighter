@@ -55,7 +55,7 @@ node --input-type=module -e '
 A nonzero CLI exit means no valid result was produced. Keep the original file
 unchanged. Input is limited to 1,048,576 UTF-16 units, with a cooperative parse
 budget and tree-density limit. Stream or allow up to 71 MiB for the JSON output.
-The required grammar compatibility baseline is Blood 0.0.28; syntax-only
+The required grammar compatibility baseline is Blood 0.0.30; syntax-only
 highlighting cannot establish type, ownership or semantic correctness. For
 changes to Blood source, use the matching `blood check` compiler.
 

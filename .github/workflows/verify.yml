@@ -4,12 +4,8 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      full_corpus:
-        description: Run the complete Blood 0.0.28 corpus on Linux
-        default: true
-        type: boolean
       compatibility_corpus:
-        description: Also run the complete optional Blood 0.0.30 corpus on Linux
+        description: Also run the complete legacy Blood 0.0.28 corpus on Linux
         default: false
         type: boolean
 
@@ -67,30 +63,44 @@ jobs:
       - name: Install fresh packages and exercise real hosts
         run: npm run smoke
       - if: runner.os == 'Linux'
+        name: Read pinned Blood releases
+        id: blood
+        run: |
+          jq -r '"primary=" + .primary, "revision=" + .releases[.primary].revision, "sha256=" + .releases[.primary].linuxX64Sha256, "legacy=" + .releases["0.0.28"].revision' scripts/blood-baselines.json >> "$GITHUB_OUTPUT"
+      - if: runner.os == 'Linux'
+        name: Run offline lexical probes using the released compiler
+        env:
+          VERSION: ${{ steps.blood.outputs.primary }}
+          SHA256: ${{ steps.blood.outputs.sha256 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/blood-compiler"
+          cd "$RUNNER_TEMP/blood-compiler"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/anomalyco/blood/releases/download/v$VERSION/blood-$VERSION-linux-x86_64.tar.gz" -o blood.tgz
+          printf '%s  blood.tgz\n' "$SHA256" | sha256sum --check -
+          tar -xzf blood.tgz
+          cd "$GITHUB_WORKSPACE"
+          npm run test:compiler -- "$RUNNER_TEMP/blood-compiler/blood"
+      - if: runner.os == 'Linux'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           repository: anomalyco/blood
-          ref: c3b7430d145ebedb7248e0b92a86780d14c8c211
+          ref: ${{ steps.blood.outputs.revision }}
           path: build/upstream
       - if: runner.os == 'Linux'
-        name: Compare both grammars on pinned Blood sources
-        run: |
-          if [[ "${{ inputs.full_corpus }}" == true ]]; then
-            npm run test:corpus -- build/upstream
-          else
-            npm run test:corpus -- build/upstream --sample
-          fi
+        name: Compare both grammars on the complete primary Blood source corpus
+        run: npm run test:corpus -- build/upstream
       - if: runner.os == 'Linux' && inputs.compatibility_corpus
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           repository: anomalyco/blood
-          ref: c28f09053cb2fdabfd3bd6ee6aa8222ad3614309
-          path: build/upstream-030
+          ref: ${{ steps.blood.outputs.legacy }}
+          path: build/upstream-028
       - if: runner.os == 'Linux' && inputs.compatibility_corpus
-        name: Compare both grammars on optional Blood 0.0.30 sources
-        run: npm run test:corpus -- build/upstream-030 --blood-version=0.0.30
+        name: Compare both grammars on legacy Blood 0.0.28 sources
+        run: npm run test:corpus -- build/upstream-028 --blood-version=0.0.28
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: blood-highlighting-${{ matrix.os }}

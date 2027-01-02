@@ -2,7 +2,7 @@
 
 Changes should explain which Blood syntax or host behavior they affect and
 include a failing example before the fix. Keep examples small enough to inspect.
-Compare disputed syntax against the [compiler](https://github.com/anomalyco/blood/tree/c3b7430d145ebedb7248e0b92a86780d14c8c211/compiler/syntax)
+Compare disputed syntax against the [compiler](https://github.com/anomalyco/blood/tree/c28f09053cb2fdabfd3bd6ee6aa8222ad3614309/compiler/syntax)
 and record the version and accepted inputs.
 
 ## Set up a checkout
@@ -100,7 +100,8 @@ the [reference palette](docs/architecture.md#blood-dark) before updating them.
 5. Build, test and compare a clean upstream checkout. The corpus script
    expects a pinned Git revision and tracked file count. Update those two
    values together when changing releases, after checking additions and
-   removals. Update the CI checkout revision at the same time.
+   removals. Update `scripts/blood-baselines.json` with the source revision,
+   file count and official release asset SHA-256; CI reads those same pins.
 6. Commit the parser, scanner, generated files, Wasm and lock together.
    Point `editors/zed/extension.toml` at that commit in a later commit.
    Verify the pin, rebuild all packages and repeat the independent installs.
@@ -109,41 +110,35 @@ the [reference palette](docs/architecture.md#blood-dark) before updating them.
    or grammar differences in the review. Retain upstream notices in the
    source and assembled packages.
 
-For the current revision, use a clean Blood checkout outside this repository.
-
-```sh
-git clone --filter=blob:none https://github.com/anomalyco/blood.git ../blood-0.0.28
-git -C ../blood-0.0.28 checkout --detach c3b7430d145ebedb7248e0b92a86780d14c8c211
-npm run test:corpus -- ../blood-0.0.28 --sample
-npm run test:corpus -- ../blood-0.0.28
-```
-
-The sample uses every hundredth tracked source. The full run checks all
-tracked Blood sources. See [verification](docs/verification.md) for the
-scope of the comparison.
-
-Blood 0.0.28 remains the required compatibility baseline. The optional
-Blood 0.0.30 check uses a separate, exact checkout and does not change the
-minimum supported release or confer compiler compatibility.
+Blood 0.0.30 is the primary source and compiler baseline. To reproduce the
+required Linux checks locally, use a clean checkout of the exact revision:
 
 ```sh
 git clone --filter=blob:none --branch v0.0.30 https://github.com/anomalyco/blood.git ../blood-0.0.30
 git -C ../blood-0.0.30 checkout --detach c28f09053cb2fdabfd3bd6ee6aa8222ad3614309
-npm run test:corpus -- ../blood-0.0.30 --blood-version=0.0.30 --sample
-npm run test:corpus -- ../blood-0.0.30 --blood-version=0.0.30
+npm run test:corpus -- ../blood-0.0.30
+npm run test:compiler -- /path/to/blood-0.0.30
 ```
 
-Both corpora reject a revision or tracked file-count mismatch. The optional
-CI workflow-dispatch input `compatibility_corpus` runs the full 0.0.30 corpus
-alongside the unchanged 0.0.28 gate.
+The compiler argument is an executable, not a checkout. The witness uses
+isolated offline packages and checks ten syntax refusals with their expected
+diagnostics and seven accepted examples. CI verifies the release archive digest
+before extracting it. Normal highlighter users need no Blood executable.
 
-To reproduce the compiler-side numeric and raw-identifier checks using your
-own local release binaries (no toolchain download or existing store writes):
+CI compares both engines on the entire 7,022-file primary corpus on pull
+requests and pushes. Locally, append `--sample` for a faster smoke test of
+every hundredth file. See [verification](docs/verification.md) for what the
+comparison measures and what it does not prove.
+
+For legacy Blood 0.0.28, pass the version explicitly:
 
 ```sh
-npm run test:compiler -- /path/to/blood-0.0.28
-npm run test:compiler -- /path/to/blood-0.0.30 --blood-version=0.0.30
+git clone --filter=blob:none --branch v0.0.28 https://github.com/anomalyco/blood.git ../blood-0.0.28
+git -C ../blood-0.0.28 checkout --detach c3b7430d145ebedb7248e0b92a86780d14c8c211
+npm run test:corpus -- ../blood-0.0.28 --blood-version=0.0.28
+npm run test:compiler -- /path/to/blood-0.0.28 --blood-version=0.0.28
 ```
 
-Each command runs isolated offline packages, requiring ten syntax refusals
-with version-appropriate diagnostic text and seven accepted examples.
+Both corpus checks reject a revision or tracked file-count mismatch.
+The workflow-dispatch option `compatibility_corpus` adds the full legacy
+corpus without weakening the primary gate.

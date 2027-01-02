@@ -1,0 +1,11 @@
+{
+  "primary": "0.0.30",
+  "releases": {
+    "0.0.30": {
+      "revision": "c28f09053cb2fdabfd3bd6ee6aa8222ad3614309",
+      "files": 7022,
+      "linuxX64Sha256": "634709a5df3dcea0b6922ad6d48c426cfe92987f1457c4a13e678ab4915cf1ab"
+    },
+    "0.0.28": { "revision": "c3b7430d145ebedb7248e0b92a86780d14c8c211", "files": 6800 }
+  }
+}

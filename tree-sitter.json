@@ -20,7 +20,7 @@
   "metadata": {
     "version": "0.1.0",
     "license": "MIT",
-    "description": "Tree-sitter grammar for Blood 0.0.28",
+    "description": "Tree-sitter grammar for Blood 0.0.30",
     "authors": [
       {
         "name": "Anomaly"

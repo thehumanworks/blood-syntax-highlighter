@@ -3,9 +3,10 @@
 Highlight [Blood](https://github.com/anomalyco/blood) in a web page,
 a terminal, Neovim, Zed or Cursor. The JavaScript API also exposes source
 ranges for custom renderers. Editors recognize `.blood` and `.🩸`, including
-the standard `package.blood` and `workspace.blood` manifests. Blood 0.0.28
-is the required pinned baseline; Blood 0.0.30 has a separate optional
-[source corpus check](CONTRIBUTING.md#update-the-language-baseline).
+the standard `package.blood` and `workspace.blood` manifests. Blood 0.0.30
+is the primary target. CI checks the released compiler's lexical diagnostics
+and compares both highlighting engines on all 7,022 tracked Blood sources.
+Blood 0.0.28 remains a [tested legacy target](CONTRIBUTING.md#update-the-language-baseline).
 
 ## Try it
 
@@ -29,7 +30,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 Open [the local demo](http://127.0.0.1:8000/). Edit the sample, paste your own
 code or copy escaped HTML for a code element. The demo works offline over
-localhost. With Blood 0.0.28 installed, you can also run the sample's test
+localhost. With Blood 0.0.30 installed, you can also run the sample's test
 using `(cd examples && blood test --offline --engine vm)`.
 
 ## Blood Dark
