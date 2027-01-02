@@ -143,8 +143,10 @@ test("every lexical terminal in the generated grammar has an assigned rule", () 
     if (!node.named && !wrappers.has(node.type)) {
       assert.ok(highlight.includes(JSON.stringify(node.type)), node.type)
     } else if (node.named && !node.children && !Object.keys(node.fields ?? {}).length) {
-      // Unit consists of ordinary opening and closing parentheses.
-      if (node.type !== "unit") assert.ok(highlight.includes(`(${node.type})`), node.type)
+      // Unit consists of ordinary opening and closing parentheses. A malformed
+      // numeric word stays unstyled rather than impersonating valid numbers.
+      if (node.type !== "unit" && node.type !== "invalid_number")
+        assert.ok(highlight.includes(`(${node.type})`), node.type)
     }
   }
 })

@@ -1,6 +1,6 @@
 # Verification for Blood 0.0.28
 
-These measurements use the [pinned upstream checkout](https://github.com/anomalyco/blood/tree/c3b7430d145ebedb7248e0b92a86780d14c8c211)
+The historical 0.1.0 and 0.1.1 measurements below use the [pinned upstream checkout](https://github.com/anomalyco/blood/tree/c3b7430d145ebedb7248e0b92a86780d14c8c211)
 and the [parser revision](https://github.com/thehumanworks/blood-syntax-highlighter/commit/2f43b34b7905b0266e0ec9bcb8b382b0823e2658).
 See [Contributing](../CONTRIBUTING.md) for reproduction commands. The
 [workflow](../.github/workflows/verify.yml) runs the local fixtures and a
@@ -8,6 +8,107 @@ See [Contributing](../CONTRIBUTING.md) for reproduction commands. The
 the Linux and macOS jobs assemble and install the packages. The
 [initial CI run](https://github.com/thehumanworks/blood-syntax-highlighter/actions/runs/52987544270)
 passed on both runners.
+
+## Unreleased readiness checks (2027-01-02)
+
+The [regenerated grammar and scanner](https://github.com/thehumanworks/blood-syntax-highlighter/commit/35d2e8da49ca6d6c019ce01da795eed5c35a1248)
+and [Zed pin](https://github.com/thehumanworks/blood-syntax-highlighter/commit/5b0e6042ed9e3a932335c6d9808bc42101fba819)
+were checked locally on macOS 27.4 arm64 with Node 24.24.0. Blood 0.0.28
+remains the required baseline. Blood 0.0.30 is a separately pinned optional
+source corpus, not a change to the supported compiler baseline.
+
+### Source and lexical agreement
+
+Both complete, exact upstream source checkouts passed the source-partition,
+parser-recovery, TextMate-closure and category-at-token-start comparisons.
+Scripts, revision pins and reproduction commands are in [Contributing](../CONTRIBUTING.md).
+
+| Blood             | Files | UTF-8 bytes | Tree-sitter spans | TextMate spans | Compared category starts | Time  |
+| ----------------- | ----- | ----------- | ----------------- | -------------- | ------------------------ | ----- |
+| 0.0.28 (required) | 6,800 | 236,914,383 | 71,541,241        | 70,924,614     | 9,336,969                | 256 s |
+| 0.0.30 (optional) | 7,022 | 244,633,342 | 73,695,067        | 73,062,249     | 9,607,577                | 266 s |
+
+Each run reported zero unexpected parse errors, unstyled non-whitespace gaps,
+open TextMate frames and checked category disagreements. The category census
+covers comment, keyword, boolean, number and operator starts, not all
+semantic roles. The exact source partition and closed lexical stack are checked
+independently. These are source and highlighting checks, not type checking or
+proof that arbitrary programs compile.
+
+The two-span drop in the optional 0.0.30 TextMate corpus is a correction to
+`fn r#type.sum(p: i32) -> i32 { p }` in the upstream
+`editors/tree-sitter/test/highlight/functions.blood` fixture. The old tokenizer
+classified `r` as a function, `#` as unstyled and `type` as a keyword. The
+new tokenizer treats the complete `r#type` as a variable and `sum` as the
+function, matching the upstream fixture assertions and Tree-sitter. A
+focused cross-engine regression now protects this exact case and related
+escaped names. A separate differential replay loaded the old TextMate
+grammar from commit `1a9eda8` and the current grammar into independent
+Oniguruma registries, comparing every ordered span boundary and full scope
+stack in all 7,022 files. Exactly this one fixture changed. The other 7,021
+files had identical scopes and ranges; no file emitted an `invalid.*` scope.
+
+The compiler witness checked ten rejected numeric/raw-identifier spellings and
+seven accepted examples against each of the installed Blood 0.0.28 (`#43475fb3`)
+and 0.0.30 (`#76630ce8`) compilers using isolated offline packages. All 34
+checks met expectations. The invalid radix and raw identifier diagnostic
+wording changed in 0.0.30. Both compilers reject the malformed numeric words
+that previously could appear as multiple valid-looking numbers or identifiers.
+
+The [independent numeric shape model](../spec/numeric.mjs) enumerates 10,910
+radix, fraction, exponent and suffix combinations. Both actual tokenizers match
+its lexical-shape decisions, including invalid-prefix rejection. Concrete tests
+also cover comment and string shielding, nested interpolation, raw names,
+repair after editing and a 65 KiB malformed numeric word. Integer magnitude,
+float rounding, ownership and type validity remain compiler responsibilities.
+
+### Runtime, packages and resource checks
+
+- 63 Node test groups, 90 Tree-sitter grammar cases and 32 native highlighting
+  assertions passed. The generated parser and Wasm rebuild reproducibly.
+- All seven existing Z3 obligations and finite runtime, partition, terminal,
+  lexical, query and TextMate models passed. The ASan/UBSan scanner harness
+  completed 3,539,865 calls across all 35 external scanner modes.
+- `npm run package` and `npm run smoke` passed an offline npm installation,
+  TypeScript consumer, JSON/ANSI CLI under sh, Bash and Zsh, packaged VSIX
+  tokenization and native Neovim 0.11.6. The same native archive passed
+  Neovim 0.13.0. Zed's bundled source and local checkout matched the pinned C
+  sources. The desktop Cursor, VS Code and Zed GUI sessions were not exercised
+  on this host. Linux hosted verification additionally uses the Zed registry CLI.
+- Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2 exercised the packaged
+  demo, including recovery from malformed numeric words and its repair after
+  an edit.
+- `nix flake check --no-update-lock-file` passed all checks applicable to
+  Apple Silicon, including the installed JSON command, Home Manager Neovim,
+  formatting and editor file projections. It does not constitute a local
+  evaluation of Linux or Intel Mac builds.
+- The JSON renderer round-tripped all 1,112,064 Unicode scalars without
+  unescaped terminal hazards. A 2,340,017-byte UTF-8 input (940,017 UTF-16 units)
+  produced 240,014 spans and a 15,198,576-byte JSON result. The exact source
+  and contiguous token partition passed validation. The conservative output
+  bound is documented in the [terminal guide](terminal.md).
+
+The input SHA-256 digests identify the exact parser and tokenizer tested:
+
+```text
+d6c80270ff99a7e4c0994c512e1f244d9d64cccd05da5eac03d505ab5b2fcf2b  tree-sitter-blood.wasm
+32399f468cafcdf827ce69213574a26114c1d89f07cdd7318a6c6c3e964066b4  queries/highlights.scm
+c7624389ebcddc7063af0ec12876877fd3792ef45b9c9387bd507d249b3497c4  editors/cursor/blood.tmLanguage.json
+```
+
+The Wasm module grew from 3,440,421 to 3,462,172 bytes. In one interleaved,
+warm A/B run, using the previous and regenerated Wasm with the same queries and
+API, the 81,013-byte valid numeric sample took 27.498 ms and 27.499 ms median
+respectively (15 runs per version). The 65,563-byte malformed radix sample
+took 1.186 ms and 1.275 ms (31 runs) and now reported recovery. The 138,500-byte
+repeated points example took 47.987 ms and 49.237 ms (15 runs). These observations
+were made under concurrent machine load, not a universal latency guarantee.
+
+`npm audit --omit=dev` reported no production dependency advisories. The full
+build dependency audit still reports two moderate entries for the existing
+`@vscode/vsce`/`minimatch` dependency chain. The VSIX has no runtime dependencies;
+this change does not upgrade the build dependency or claim to eliminate its
+advisories.
 
 ## Blood Dark in 0.1.1
 

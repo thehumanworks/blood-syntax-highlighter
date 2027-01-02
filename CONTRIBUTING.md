@@ -121,3 +121,29 @@ npm run test:corpus -- ../blood-0.0.28
 The sample uses every hundredth tracked source. The full run checks all
 tracked Blood sources. See [verification](docs/verification.md) for the
 scope of the comparison.
+
+Blood 0.0.28 remains the required compatibility baseline. The optional
+Blood 0.0.30 check uses a separate, exact checkout and does not change the
+minimum supported release or confer compiler compatibility.
+
+```sh
+git clone --filter=blob:none --branch v0.0.30 https://github.com/anomalyco/blood.git ../blood-0.0.30
+git -C ../blood-0.0.30 checkout --detach c28f09053cb2fdabfd3bd6ee6aa8222ad3614309
+npm run test:corpus -- ../blood-0.0.30 --blood-version=0.0.30 --sample
+npm run test:corpus -- ../blood-0.0.30 --blood-version=0.0.30
+```
+
+Both corpora reject a revision or tracked file-count mismatch. The optional
+CI workflow-dispatch input `compatibility_corpus` runs the full 0.0.30 corpus
+alongside the unchanged 0.0.28 gate.
+
+To reproduce the compiler-side numeric and raw-identifier checks using your
+own local release binaries (no toolchain download or existing store writes):
+
+```sh
+npm run test:compiler -- /path/to/blood-0.0.28
+npm run test:compiler -- /path/to/blood-0.0.30 --blood-version=0.0.30
+```
+
+Each command runs isolated offline packages, requiring ten syntax refusals
+with version-appropriate diagnostic text and seven accepted examples.

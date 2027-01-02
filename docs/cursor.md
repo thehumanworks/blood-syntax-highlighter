@@ -145,6 +145,11 @@ The grammar recognizes a first-line shebang with or without a BOM.
 | `@#1af`, `@derive(Eq)`              | A pin and an annotation have distinct scopes. Attributes consume the adjacent name and use ordinary rules for arguments.                                                 |
 | `a.0.1`, `0x2Au32`                  | Numeric spelling and same-line tuple indices are lexical. Value bounds, type legality and escape scalar ranges require the compiler.                                     |
 
+Malformed numeric words (`0b102`, `1.2u64`) and raw names beginning with
+digits (`r#123`) use `invalid.illegal` scopes rather than lighting their
+fragments as valid numbers. These are lexical cues, not compiler diagnostics;
+a theme may choose its own presentation.
+
 Incomplete multiline strings can color following lines until a closing
 delimiter appears. A comment inside an interpolation or a `/* … */` sequence
 is invalid Blood. The highlighter does not diagnose malformed syntax. Very

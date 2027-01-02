@@ -65,6 +65,12 @@
           "include": "#hole"
         },
         {
+          "include": "#invalid-raw-identifier"
+        },
+        {
+          "include": "#invalid-hash"
+        },
+        {
           "include": "#member"
         },
         {
@@ -117,6 +123,9 @@
           "include": "#number"
         },
         {
+          "include": "#invalid-number"
+        },
+        {
           "include": "#scalar-type"
         },
         {
@@ -154,7 +163,7 @@
     },
     "attribute": {
       "comment": "Only consume the dotted name. Arguments use ordinary code rules, including nested strings and comments.",
-      "match": "(@)[ \\t\\x0B\\f]*((?:r#)?[A-Za-z_][A-Za-z0-9_]*+(?:\\.(?:r#)?[A-Za-z_][A-Za-z0-9_]*+)*)",
+      "match": "(@)[ \\t\\x0B\\f]*((?:r#)?[A-Za-z_][A-Za-z0-9_]*+(?!#)(?:\\.(?:r#)?[A-Za-z_][A-Za-z0-9_]*+(?!#))*)",
       "captures": {
         "1": {
           "name": "punctuation.definition.annotation.blood"
@@ -549,7 +558,7 @@
     },
     "member": {
       "comment": "Member keywords lose their keyword role. Parse consecutive tuple indices as distinct fields. The compiler checks restrictions on mut and move.",
-      "match": "(\\.)[ \\t\\x0B\\f]*(?:([0-9]+)\\b|((?:r#)?[A-Za-z_][A-Za-z0-9_]*+)(?=\")|([A-Z][A-Za-z0-9_]*+)|((?:r#)?[A-Za-z_][A-Za-z0-9_]*+)(?=(?:[ \\t\\x0B\\f]*\\(|(?:::)?<[^\\n;{}()]{1,192}>[ \\t\\x0B\\f]*\\())|((?:r#)?[A-Za-z_][A-Za-z0-9_]*+))",
+      "match": "(\\.)[ \\t\\x0B\\f]*(?:([0-9]+)\\b|((?:r#)?[A-Za-z_][A-Za-z0-9_]*+(?!#))(?=\")|([A-Z][A-Za-z0-9_]*+)|((?:r#)?[A-Za-z_][A-Za-z0-9_]*+(?!#))(?=(?:[ \\t\\x0B\\f]*\\(|(?:::)?<[^\\n;{}()]{1,192}>[ \\t\\x0B\\f]*\\())|((?:r#)?[A-Za-z_][A-Za-z0-9_]*+(?!#)))",
       "captures": {
         "1": {
           "name": "punctuation.accessor.blood"
@@ -578,7 +587,7 @@
     },
     "function-declaration": {
       "comment": "A final dotted method name is handled by member rules.",
-      "match": "\\b(fn)[ \\t\\x0B\\f]+((?:r#)?[A-Za-z_][A-Za-z0-9_]*+)(?![.A-Za-z0-9_])",
+      "match": "\\b(fn)[ \\t\\x0B\\f]+((?:r#)?[A-Za-z_][A-Za-z0-9_]*+(?!#))(?![.A-Za-z0-9_])",
       "captures": {
         "1": {
           "name": "storage.type.blood"
@@ -589,7 +598,7 @@
       }
     },
     "type-declaration": {
-      "match": "\\b(struct|enum|trait|type|service|layer|bundle)[ \\t\\x0B\\f]+((?:r#)?[A-Za-z_][A-Za-z0-9_]*+)",
+      "match": "\\b(struct|enum|trait|type|service|layer|bundle)[ \\t\\x0B\\f]+((?:r#)?[A-Za-z_][A-Za-z0-9_]*+(?!#))",
       "captures": {
         "1": {
           "name": "storage.type.blood"
@@ -687,8 +696,8 @@
       "name": "support.type.primitive.blood"
     },
     "number": {
-      "comment": "Lexical shape only. Integer bounds and scalar validity belong to Blood. Possessive repeats bound work on long digit runs.",
-      "match": "\\b(?:0[xX][0-9a-fA-F][0-9a-fA-F_]*+(?<!_)(?:[iu](?:8|16|32|64))?|0[oO][0-7][0-7_]*+(?<!_)(?:[iu](?:8|16|32|64))?|0[bB][01][01_]*+(?<!_)(?:[iu](?:8|16|32|64))?|[0-9][0-9_]*+(?<!_)[iu](?:8|16|32|64)|[0-9][0-9_]*+(?:(?<!_)\\.[0-9][0-9_]*+)?(?:(?<!_)[Ee][+-]?[0-9][0-9_]*+)?(?:f(?:32|64)|(?<!_)))\\b",
+      "comment": "Lexical shape only. Bare decimal integers cannot stop before a fractional digit. Integer bounds belong to Blood. Possessive repeats bound work on long digit runs.",
+      "match": "\\b(?:0[xX][0-9a-fA-F][0-9a-fA-F_]*+(?<!_)(?:[iu](?:8|16|32|64))?|0[oO][0-7][0-7_]*+(?<!_)(?:[iu](?:8|16|32|64))?|0[bB][01][01_]*+(?<!_)(?:[iu](?:8|16|32|64))?|[0-9][0-9_]*+(?<!_)[iu](?:8|16|32|64)|[0-9][0-9_]*+(?<!_)\\.[0-9][0-9_]*+(?:(?<!_)[Ee][+-]?[0-9][0-9_]*+)?(?:f(?:32|64)|(?<!_))|[0-9][0-9_]*+(?<!_)[Ee][+-]?[0-9][0-9_]*+(?:f(?:32|64)|(?<!_))|[0-9][0-9_]*+f(?:32|64)|[0-9][0-9_]*+(?<!_)(?!\\.[0-9]))\\b",
       "name": "constant.numeric.blood"
     },
     "scalar-type": {
@@ -741,6 +750,21 @@
           "name": "variable.other.blood"
         }
       }
+    },
+    "invalid-number": {
+      "comment": "A rejected numeric word must not split into falsely valid number fragments. The valid number rule takes priority at the same start.",
+      "match": "\\b(?:0[xXoObB][A-Za-z0-9_]*+|[0-9][0-9_]*+(?:\\.[0-9][0-9_]*+)?(?:[Ee][+-]?[0-9_]*+)?[A-Za-z0-9_]*+)",
+      "name": "invalid.illegal.numeric.blood"
+    },
+    "invalid-raw-identifier": {
+      "comment": "A raw name cannot start with a digit; consume it without styling the digits as a number.",
+      "match": "\\br#[0-9][A-Za-z0-9_]*+",
+      "name": "invalid.illegal.identifier.blood"
+    },
+    "invalid-hash": {
+      "comment": "A standalone hash is not a Blood token. Raw strings, raw identifiers and pins take their own rules.",
+      "match": "#+[A-Za-z0-9_]*+",
+      "name": "invalid.illegal.hash.blood"
     }
   },
   "comment": "Adapted from Blood 0.0.28 editors/textmate, copyright (c) 2026 Anomaly. See THIRD_PARTY_NOTICES.md for the MIT license."

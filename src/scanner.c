@@ -78,7 +78,7 @@
 ///   `parse/item.blood`), scanned as one token so `//` extras cannot slip in
 ///   after `${`, skipping nested literals and matching only `{`/`}` like
 ///   `string_hole_end_depth` in `parse/string/scan.blood`.
-/// - `INVALID_STRING`: never emitted. Marks a malformed test-name hole or raw
+/// - `INVALID_LITERAL`: never emitted. Marks a malformed numeric word, test-name hole or raw
 ///   string as a syntax error while preserving the scanned text.
 /// - `ERROR_SENTINEL`: never emitted; lets the scanner back out cleanly during
 ///   Tree-sitter error recovery when all `valid_symbols` are enabled.
@@ -103,7 +103,7 @@ enum TokenType {
   NO_MEMBER_DOT,
   TAG_OPEN,
   PLAIN_STRING_HOLE,
-  INVALID_STRING,
+  INVALID_LITERAL,
   ERROR_SENTINEL,
 };
 

@@ -97,6 +97,24 @@ async function check(browser, url) {
     attack,
   )
   assert.equal(await output.locator(":not(span)").count(), 0)
+  const malformed = "fn f() { 0b102 }\nfn next() { 42 }"
+  await input.fill(malformed)
+  await page.waitForFunction(
+    (text) =>
+      document.querySelector("#output").textContent === text &&
+      document.querySelector("#status").textContent.includes("recovery"),
+    malformed,
+  )
+  assert.deepEqual(await output.locator(".blood-number").allTextContents(), ["42"])
+  const repaired = malformed.replace("0b102", "0b10")
+  await input.fill(repaired)
+  await page.waitForFunction(
+    (text) =>
+      document.querySelector("#output").textContent === text &&
+      !document.querySelector("#status").textContent.includes("recovery"),
+    repaired,
+  )
+  assert.deepEqual(await output.locator(".blood-number").allTextContents(), ["0b10", "42"])
   await input.fill("fn interrupted(")
   await page.waitForFunction(() =>
     document.querySelector("#status").textContent.includes("recovery"),

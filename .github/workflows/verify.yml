@@ -8,6 +8,10 @@ on:
         description: Run the complete Blood 0.0.28 corpus on Linux
         default: true
         type: boolean
+      compatibility_corpus:
+        description: Also run the complete optional Blood 0.0.30 corpus on Linux
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -77,6 +81,16 @@ jobs:
           else
             npm run test:corpus -- build/upstream --sample
           fi
+      - if: runner.os == 'Linux' && inputs.compatibility_corpus
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: anomalyco/blood
+          ref: c28f09053cb2fdabfd3bd6ee6aa8222ad3614309
+          path: build/upstream-030
+      - if: runner.os == 'Linux' && inputs.compatibility_corpus
+        name: Compare both grammars on optional Blood 0.0.30 sources
+        run: npm run test:corpus -- build/upstream-030 --blood-version=0.0.30
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: blood-highlighting-${{ matrix.os }}

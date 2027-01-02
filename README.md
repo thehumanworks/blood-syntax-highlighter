@@ -1,9 +1,11 @@
 # Blood Syntax Highlighter
 
-Highlight [Blood](https://github.com/anomalyco/blood) 0.0.28 in a web page,
+Highlight [Blood](https://github.com/anomalyco/blood) in a web page,
 a terminal, Neovim, Zed or Cursor. The JavaScript API also exposes source
 ranges for custom renderers. Editors recognize `.blood` and `.🩸`, including
-the standard `package.blood` and `workspace.blood` manifests.
+the standard `package.blood` and `workspace.blood` manifests. Blood 0.0.28
+is the required pinned baseline; Blood 0.0.30 has a separate optional
+[source corpus check](CONTRIBUTING.md#update-the-language-baseline).
 
 ## Try it
 
@@ -68,6 +70,14 @@ one target, follow its linked guide. No registry publication is required.
 | [Neovim](docs/native.md)                 | `blood-nvim-<platform>-<arch>.tar.gz`              | Extract the plugin under a native package `start` directory on the matching platform. |
 | [Zed](docs/native.md)                    | `blood-zed.tar.gz`                                 | Extract, run `node zed/prepare.mjs`, then use **zed: install dev extension**.         |
 | [Cursor and VS Code](docs/cursor.md)     | `blood-syntax-highlighter-0.1.1.vsix`              | Run **Extensions: Install from VSIX…** and select the archive.                        |
+
+## Use the command in a script
+
+`blood-highlight --format=json` emits exact source, UTF-16 token ranges, and
+a syntax-recovery flag as one JSON object. The repository includes a
+[Blood highlighting agent skill](.agents/skills/blood-highlighting/SKILL.md)
+with safe machine-range examples. See the
+[terminal guide](docs/terminal.md#get-source-ranges-in-a-script).
 
 ## Use the library
 

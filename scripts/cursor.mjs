@@ -77,6 +77,15 @@ async function verify(dir) {
   assert.equal(kindAt("echo"), "function")
   assert.equal(kindAt("Hi"), "string")
   assert.equal(kindAt("name}"), "variable")
+  const invalid = "fn broken() { 0b102 r#123 }\nfn next() { 42 }"
+  const recovered = tokenize(grammar, invalid)
+  for (const word of ["0b102", "r#123"]) {
+    const start = invalid.indexOf(word)
+    const token = recovered.find((t) => t.start === start)
+    assert.equal(token.end, start + word.length)
+    assert.match(token.scopes.at(-1), /^invalid\.illegal\./)
+  }
+  assert.equal(category(recovered.find((t) => t.start === invalid.indexOf("42")).scopes), "number")
   const line = "fn safe() { true }"
   assert.equal(
     styleAt(line, line.indexOf("true")).foreground,

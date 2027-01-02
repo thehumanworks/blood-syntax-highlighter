@@ -49,6 +49,43 @@ Node can decode invalid filename bytes as the Unicode replacement character
 U+FFFD, including literal occurrences. Open those files in the shell with
 `blood-highlight < "$file"` to pass the contents through stdin.
 
+## Get source ranges in a script
+
+Use `--format=json` for one machine-readable result, including on a terminal.
+Color and palette settings apply only to `--format=ansi` (the default).
+The last format flag wins. Install the same artifact; no compiler, language
+server, JavaScript import or extra service is needed.
+
+```sh
+printf '42' | blood-highlight --format=json
+```
+
+```json
+{ "source": "42", "tokens": [{ "start": 0, "end": 2, "scope": "number" }], "hasErrors": false }
+```
+
+The output is exactly one JSON object followed by a newline. `source` is the
+original decoded text, including BOM, CRLF and embedded NUL. `tokens` is an
+ordered, contiguous partition of that text. Each `start` and exclusive `end`
+is a UTF-16 code-unit offset, not a byte offset, code-point index or display
+column. For example, an emoji can occupy two UTF-16 units. `scope` is one of
+the [public lexical roles](queries.md), or `null` for an unstyled gap.
+`hasErrors` identifies parser recovery, not a Blood compiler diagnostic or
+semantic token. JSON output succeeds on incomplete syntax and fails with
+no result on encoding, size, density, query or timeout errors.
+
+The JSON encoding can be larger than its input, especially with many small
+tokens. Stream it to a file or allow a bounded output buffer of at least
+71 MiB for the current 1,048,576-unit input limit and scope vocabulary.
+This conservative upper bound includes six UTF-8 bytes per source unit,
+at most one nonempty token per unit and the JSON framing. Parser work
+limits can reject a document well before this bound.
+
+JSON escapes terminal control and bidirectional characters without altering
+the values after decoding. **Do not print the decoded source directly to a
+terminal** when it came from an untrusted file. Use the default ANSI renderer
+or your application's own control-safe display.
+
 ## Choose when to use color
 
 `--color=auto` is the default. Use `--color=always` to force ANSI output

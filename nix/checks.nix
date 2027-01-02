@@ -148,6 +148,8 @@ in
         cmp plain ${../examples/points.blood}
         echo "fn f() {}" | ${lib.getExe package} --color=always --palette=truecolor > color
         grep -F $'\033[38;2;220;31;58mfn' color
+        ${lib.getExe package} --format=json ${../examples/points.blood} > highlight.json
+        node -e 'const x = require("./highlight.json"); if (x.hasErrors || x.source !== require("node:fs").readFileSync("${../examples/points.blood}", "utf8") || x.tokens.map(t => x.source.slice(t.start, t.end)).join("") !== x.source) process.exit(1)'
         test -s ${package.web}/index.html
         test -s ${package.web}/worker.js
         grep -F '#dc1f3a' ${package.web}/js/theme.css

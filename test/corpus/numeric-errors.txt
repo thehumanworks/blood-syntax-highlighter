@@ -1,0 +1,45 @@
+=====================================
+malformed radix word is a syntax error
+:error
+=====================================
+
+fn f() { 0b102 }
+fn next() { 42 }
+
+---
+
+=======================================
+hexadecimal word with an invalid suffix
+:error
+=======================================
+
+fn f() { 0x1foo }
+
+---
+
+=============================================
+fractional word with an invalid integer suffix
+:error
+=============================================
+
+fn f() { 1.2u64 }
+
+---
+
+============================
+exponent without digit group
+:error
+============================
+
+fn f() { 1e- }
+
+---
+
+====================================
+raw identifier with an initial digit
+:error
+====================================
+
+fn f() { let r#123 = 1 }
+
+---

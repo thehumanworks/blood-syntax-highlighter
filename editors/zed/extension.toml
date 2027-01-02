@@ -8,4 +8,4 @@ repository = "https://github.com/thehumanworks/blood-syntax-highlighter"
 
 [grammars.blood]
 repository = "https://github.com/thehumanworks/blood-syntax-highlighter"
-rev = "2f43b34b7905b0266e0ec9bcb8b382b0823e2658"
+rev = "35d2e8da49ca6d6c019ce01da795eed5c35a1248"

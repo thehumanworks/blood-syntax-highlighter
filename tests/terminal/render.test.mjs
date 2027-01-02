@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { renderAnsi, scopes } from "../../dist/js/index.js"
 import { LIGHT_THEME, THEME } from "../../dist/js/generated.js"
+import { jsonText } from "../../dist/js/terminal.js"
 import { safeText, styles } from "../../spec/terminal.mjs"
 
 function one(source, scope = "keyword") {
@@ -89,13 +90,17 @@ test("close styles before line endings, including pairs split across tokens", ()
   compare(one("\r\r\n\r", null))
 })
 
-test("check every Unicode scalar against the independent quoting oracle", () => {
+test("check every Unicode scalar against the quoting oracle and JSON round-trip", () => {
   for (let first = 0; first <= 0x10ffff; first += 8192) {
     let source = ""
     for (let cp = first; cp < first + 8192; ++cp) {
       if (cp < 0xd800 || cp > 0xdfff) source += String.fromCodePoint(cp)
     }
-    compare(one(source, "comment"))
+    const result = one(source, "comment")
+    compare(result)
+    const json = jsonText(result)
+    assert.doesNotMatch(json, /[\p{Cc}\p{Bidi_Control}\p{Zl}\p{Zp}]/u)
+    assert.deepEqual(JSON.parse(json), result)
   }
 })
 
@@ -139,6 +144,7 @@ test("reject untrusted or malformed token partitions in all modes", () => {
     { start: 0, end: 3, scope: "35m\x1b]0;fake\x07" },
     { start: 0, end: 3, scope: "__proto__" },
   ]) {
+    assert.throws(() => jsonText({ ...result, tokens: [token] }))
     for (const color of [true, false]) {
       for (const palette of ["ansi16", "truecolor", "light"]) {
         assert.throws(() => renderAnsi({ ...result, tokens: [token] }, { color, palette }))

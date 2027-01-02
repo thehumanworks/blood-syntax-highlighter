@@ -111,7 +111,7 @@ export default grammar({
     $._no_member_dot,
     $._tag_open,
     $._plain_string_hole,
-    $._invalid_string,
+    $._invalid_literal,
     $._error_sentinel,
   ],
 
@@ -964,7 +964,7 @@ export default grammar({
 
     _bare_path: $ => seq($._name, repeat(seq('.', $._name))),
 
-    _type_argument: $ => choice($._type, $.number),
+    _type_argument: $ => choice($._type, $._number),
 
     // Dynamic precedence 1 lives on `type_arguments` itself so an outer generic
     // containing `k` nested `type_arguments` sums to `k + 1` and strictly beats
@@ -986,7 +986,7 @@ export default grammar({
     implicit_variant: $ => seq('.', $._member_name),
 
     _literal: $ => choice(
-      $.number,
+      $._number,
       $.string,
       $._raw_literal,
       $.block_string,
@@ -1228,7 +1228,7 @@ export default grammar({
         choice(alias($._no_nl_lparen, '('), '('),
         field('option', $.identifier),
         '=',
-        field('max_concurrency', $.number),
+        field('max_concurrency', $._number),
         ')',
       )),
       field('body', alias($._header_block, $.block)),
@@ -1265,7 +1265,7 @@ export default grammar({
 
     // In a catch arm, a number after `?` begins a hole rather than ending
     // the pass-through arm (parse/control.blood, parse_arms).
-    numbered_hole: $ => prec(1, seq('?', $.number, $._type_ann)),
+    numbered_hole: $ => prec(1, seq('?', $._number, $._type_ann)),
 
     assert_expr: $ => prec.dynamic(1, prec.right(PREC.PREFIX, seq('assert', choice($._no_postfix_open, $._no_detached_dot, $._expr)))),
     fail_expr: $ => prec.dynamic(1, prec.right(PREC.PREFIX, seq('fail', choice($._no_postfix_open, $._no_postfix_brace, $._no_detached_dot, $._expr)))),
@@ -1399,6 +1399,17 @@ export default grammar({
       /[0-9]([0-9_]*[0-9])?(_*(f32|f64)|u8|u16|u32|u64|i8|i16|i32|i64)?/,
     )),
 
+    // The compiler consumes a contiguous numeric word, including a decimal
+    // fraction and exponent sign, before rejecting a malformed suffix. A
+    // longer invalid token must not be split into valid-looking adjacent
+    // expressions. The earlier `number` rule wins equal-length valid ties.
+    _number: $ => choice($.number, seq($.invalid_number, $._invalid_literal)),
+
+    invalid_number: _ => token(choice(
+      /0[xXoObB][A-Za-z0-9_]*/,
+      /[0-9][0-9_]*(\.[0-9][0-9_]*)?([eE][-+]?[0-9_]*)?[A-Za-z0-9_]*/,
+    )),
+
     string: $ => seq('"', repeat($._string_part), '"'),
 
     // The internal lexer picks the longest quote run. One or two double
@@ -1425,7 +1436,7 @@ export default grammar({
     // from every apparent opener inside the literal.
     _raw_literal: $ => choice(
       $.raw_string,
-      seq($.unterminated_raw_string, $._invalid_string),
+      seq($.unterminated_raw_string, $._invalid_literal),
     ),
 
     _test_name: $ => choice(
@@ -1449,7 +1460,7 @@ export default grammar({
     _plain_part: $ => choice(
       alias($.interpolation_name, $.string_content),
       alias($._plain_string_hole, $.string_content),
-      seq('${', $._invalid_string),
+      seq('${', $._invalid_literal),
       $.escape_sequence,
       $.string_dollar,
       $.string_dollar_raw,

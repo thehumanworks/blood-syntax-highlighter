@@ -140,6 +140,21 @@ check_capture(3, 2, "variable")
 check_capture(4, 2, "property")
 check_capture(4, 4, "property")
 
+-- The actual installed native parser must not color a malformed numeric
+-- word as a valid numeric prefix. An edit repairing it should immediately
+-- restore both its capture and the error-free syntax tree.
+api.nvim_buf_set_lines(0, 1, -1, false, { "fn read() { 0b102 }", "fn next() { 42 }" })
+assert(parse():has_error(), "invalid numeric word should report recovery")
+for col = 12, 16 do
+  for _, capture in ipairs(ts.get_captures_at_pos(0, 1, col)) do
+    assert(capture.capture ~= "number", "invalid numeric fragment highlighted")
+  end
+end
+check_capture(2, 12, "number")
+api.nvim_buf_set_text(0, 1, 12, 1, 17, { "0b10" })
+check_start()
+check_capture(1, 12, "number")
+
 vim.bo.filetype = "text"
 assert(not ts.highlighter.active[api.nvim_get_current_buf()], "highlighter survived filetype change")
 vim.bo.filetype = "blood"

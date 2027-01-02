@@ -5,7 +5,8 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
-import { MAX_SOURCE_LENGTH } from "../../dist/js/types.js"
+import { highlight, scopes } from "../../dist/js/index.js"
+import { MAX_SOURCE_LENGTH, validate } from "../../dist/js/types.js"
 import { safeText } from "../../spec/terminal.mjs"
 
 const cli = fileURLToPath(new URL("../../dist/js/cli.js", import.meta.url))
@@ -14,13 +15,16 @@ const baseEnv = { ...process.env }
 for (const name of ["NO_COLOR", "FORCE_COLOR", "CLICOLOR", "CLICOLOR_FORCE", "COLORTERM"])
   delete baseEnv[name]
 
-function run(args, { cwd, input = fixture, env = {}, status = 0 } = {}) {
+function run(
+  args,
+  { cwd, input = fixture, env = {}, status = 0, maxBuffer = MAX_SOURCE_LENGTH * 4 } = {},
+) {
   const child = spawnSync(process.execPath, [cli, ...args], {
     cwd,
     input,
     env: { ...baseEnv, ...env },
     timeout: 15000,
-    maxBuffer: MAX_SOURCE_LENGTH * 4,
+    maxBuffer,
     encoding: "utf8",
   })
   assert.ifError(child.error)
@@ -47,6 +51,9 @@ test("help, version and usage errors", () => {
   assert.equal(run(["-V"]), manifest.version + "\n")
   assert.equal(run(["--version"]), manifest.version + "\n")
   for (const args of [
+    ["--format"],
+    ["--format=xml"],
+    ["--format", "json\x1b[2J"],
     ["--color"],
     ["--color=green"],
     ["--palette"],
@@ -108,6 +115,54 @@ test("palette selection does not override color policy", () => {
     assert.equal(run(["--no-color", "--palette=" + palette], { input, env }), safeText(input))
   }
   assert.equal(run(["--palette=truecolor"], { input }), safeText(input))
+})
+
+test("JSON mode emits the API result, never terminal controls or extra output", async (t) => {
+  const cwd = workspace(t)
+  const input = "\uFEFF// 🩸\x1b[2J\u202e\x07\u009b\0\r\n" + fixture + "fn broken("
+  const file = "-source.blood"
+  writeFileSync(join(cwd, file), input)
+  const expected = await highlight(input)
+  assert.ok(expected.hasErrors)
+  for (const args of [
+    ["--format=json"],
+    ["--format", "json", "--color=always", "--palette=light", "--", file],
+    ["--format=ansi", "--format=json", "-"],
+  ]) {
+    const output = run(args, { cwd, input, env: { FORCE_COLOR: "1" } })
+    assert.equal(output.endsWith("\n"), true)
+    assert.doesNotMatch(output.slice(0, -1), /[\p{Cc}\p{Bidi_Control}\p{Zl}\p{Zp}]/u)
+    const result = JSON.parse(output)
+    assert.deepEqual(result, expected)
+    validate(result)
+    assert.equal(result.tokens.map(({ start, end }) => input.slice(start, end)).join(""), input)
+  }
+  assert.deepEqual(JSON.parse(run(["--format=json"], { input: "" })), await highlight(""))
+  assert.equal(run(["--format=json", "--format=ansi"]), fixture)
+  assert.match(run(["--format=json"], { input: Buffer.of(0xff), status: 1 }), /UTF-8/)
+})
+
+test("large fragmented JSON documents stay within the documented encoding bound", () => {
+  const longest = [...scopes].sort((a, b) => b.length - a.length)[0]
+  const tokenBytes =
+    Buffer.byteLength(
+      JSON.stringify({ start: MAX_SOURCE_LENGTH, end: MAX_SOURCE_LENGTH, scope: longest }),
+    ) + 1
+  // One nonempty token per UTF-16 unit at most, up to six UTF-8 bytes per
+  // source unit (JSON escapes), and the fixed object keys, brackets and LF.
+  const maximum = (tokenBytes + 6) * MAX_SOURCE_LENGTH + 64
+  assert.ok(maximum < 71 * 1024 * 1024)
+
+  const input = "fn f() { [" + "0,".repeat(120_000) + "] }\n// " + "界".repeat(700_000)
+  assert.ok(Buffer.byteLength(input) > 2 * 1024 * 1024)
+  assert.ok(input.length < MAX_SOURCE_LENGTH)
+  const output = run(["--format=json"], { input, maxBuffer: maximum })
+  assert.ok(Buffer.byteLength(output) < maximum)
+  const result = JSON.parse(output)
+  assert.equal(result.source, input)
+  assert.equal(result.hasErrors, false)
+  assert.ok(result.tokens.length >= 240_000)
+  validate(result)
 })
 
 test("file errors do not emit terminal controls or block on named pipes", (t) => {

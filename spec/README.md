@@ -38,7 +38,11 @@ C parser counts bytes. Neither interpretation counts glyphs or display columns.
    Only renderer-generated color sequences may introduce ESC. Removing them
    leaves the same text as uncolored rendering. Keep CRLF pairs contiguous.
    Treat file names and diagnostics as untrusted input too.
-7. Build the browser and CLI from the same JavaScript modules and Wasm bytes.
+7. The CLI JSON format emits one `Highlight` object followed by an LF.
+   Parsing it reconstructs the exact source and token partition. No source
+   control characters, bidirectional controls or Unicode line separators
+   appear unescaped in the JSON encoding.
+8. Build the browser and CLI from the same JavaScript modules and Wasm bytes.
    Concurrent cold callers share initialization. Repeated parses cannot inherit
    an interrupted tree. A query interrupted by a cooperative budget must never
    return a successful partial result. Limit source size, parser work and tree
@@ -121,6 +125,12 @@ independent checks.
 | [Lexer model](lexical.md) | One-step correspondence between the generated comment lexer and the reference machine, plus string scanner boundary probes.   |
 | `queries.mjs`             | Finite closure over sibling roles and order compression of priorities and interval positions.                                 |
 | `cursor.mjs`              | Bounded delimiter states. Cursor tests replay concrete witnesses through TextMate and Oniguruma.                              |
+
+The [numeric-word model](numeric.mjs) independently enumerates 10,910
+short radix and decimal shapes, including separator, exponent and suffix
+boundaries. The cross-engine tests replay all of them through Wasm and
+Oniguruma and assert that invalid words never emit numeric captures.
+The model deliberately excludes magnitude and type validity.
 
 The sanitizer mode is separate. Run `CC=clang node spec/lexical.mjs --sanitize`
 to test the scanner on generated input with AddressSanitizer and
