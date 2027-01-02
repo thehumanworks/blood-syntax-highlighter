@@ -335,3 +335,38 @@ test("invalid numeric and raw words stay local, with strings and comments shield
     h.dispose()
   }
 })
+
+test("raw dotted function names keep the whole prefix as a variable", async () => {
+  const h = await createHighlighter()
+  const grammar = await loadGrammar()
+  try {
+    // Upstream Blood 0.0.30 editors/tree-sitter/test/highlight/functions.blood.
+    // The lexical declaration pattern must not backtrack to bare `r` and
+    // style the escaped keyword as a separate storage token.
+    for (const word of ["r#type", "r#fn", "r#r"]) {
+      for (const dotted of [true, false]) {
+        const source = `fn ${word}${dotted ? ".sum" : ""}(p: i32) -> i32 { p }`
+        const start = source.indexOf(word),
+          end = start + word.length
+        const role = dotted ? "variable" : "function"
+        const result = h.highlight(source)
+        assert.equal(result.hasErrors, false)
+        assert.deepEqual(
+          result.tokens.find((t) => t.start === start),
+          { start, end, scope: role },
+        )
+        const lexical = tokenize(grammar, source)
+        const token = lexical.find((t) => t.start === start)
+        assert.equal(token.end, end)
+        assert.equal(category(token.scopes), role)
+        if (dotted) {
+          const method = source.indexOf("sum")
+          assert.equal(result.tokens.find((t) => t.start === method).scope, "function")
+          assert.equal(category(lexical.find((t) => t.start === method).scopes), "function")
+        }
+      }
+    }
+  } finally {
+    h.dispose()
+  }
+})

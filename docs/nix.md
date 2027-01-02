@@ -12,6 +12,7 @@ nix build
 ./result/bin/blood-highlight --version
 nix run .#blood-highlight -- --palette=truecolor --color=always examples/points.blood
 echo 'fn answer() -> i64 { 42 }' | nix run . -- --color=always
+nix run . -- --format=json examples/points.blood
 ```
 
 ## Home Manager and NixOS

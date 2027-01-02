@@ -1,9 +1,11 @@
 # Blood Syntax Highlighter
 
-Highlight [Blood](https://github.com/anomalyco/blood) 0.0.28 in a web page,
+Highlight [Blood](https://github.com/anomalyco/blood) in a web page,
 a terminal, Neovim, Zed or Cursor. The JavaScript API also exposes source
 ranges for custom renderers. Editors recognize `.blood` and `.🩸`, including
-the standard `package.blood` and `workspace.blood` manifests.
+the standard `package.blood` and `workspace.blood` manifests. Blood 0.0.28
+is the required pinned baseline; Blood 0.0.30 has a separate optional
+[source corpus check](CONTRIBUTING.md#update-the-language-baseline).
 
 ## Try it
 
